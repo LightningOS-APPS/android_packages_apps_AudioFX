@@ -140,12 +140,18 @@ public class EqWidget extends AppWidgetProvider {
         final int h = Math.max(80, (int) ((hDp - 32 - 52) * d));
         v.setImageViewBitmap(R.id.eq_widget_image, draw(eq, bands, tint, w, h, d));
 
+        // widgets can't be dragged, so tapping the bars opens the floating equaliser
+        final PendingIntent panel = PendingIntent.getActivity(context, 1,
+                new Intent(context, org.lineageos.audiofx.quickeq.QuickEqActivity.class)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                                | Intent.FLAG_ACTIVITY_CLEAR_TASK),
+                PendingIntent.FLAG_IMMUTABLE);
         for (int i = 0; i < MAX_BANDS; i++) {
             final boolean shown = i < bands;
             v.setViewVisibility(COLS[i], shown ? View.VISIBLE : View.GONE);
             if (!shown) continue;
-            v.setOnClickPendingIntent(UPS[i], bandIntent(context, i, true));
-            v.setOnClickPendingIntent(DOWNS[i], bandIntent(context, i, false));
+            v.setOnClickPendingIntent(UPS[i], panel);
+            v.setOnClickPendingIntent(DOWNS[i], panel);
         }
         v.setOnClickPendingIntent(R.id.eq_widget_header, PendingIntent.getActivity(context, 0,
                 new Intent(context, ActivityMusic.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),

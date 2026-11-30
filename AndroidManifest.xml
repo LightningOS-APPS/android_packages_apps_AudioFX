@@ -83,6 +83,15 @@
 
         <service android:name=".service.AudioFxService"/>
 
+        <!-- LightningOS: floating equaliser opened from the EQ widget -->
+        <activity
+            android:name=".quickeq.QuickEqActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:taskAffinity="org.lineageos.audiofx.quickeq"
+            android:theme="@style/QuickEqTheme" />
+
         <!-- LightningOS: home screen widget -->
         <receiver
             android:name=".widget.AudioFxWidget"
