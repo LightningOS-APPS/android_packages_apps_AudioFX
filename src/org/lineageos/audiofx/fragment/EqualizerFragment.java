@@ -48,6 +48,7 @@ public class EqualizerFragment extends AudioFxBaseFragment
     private static final boolean DEBUG_VIEWPAGER = false;
 
     private final ArgbEvaluator mArgbEval = new ArgbEvaluator();
+    private android.graphics.drawable.GradientDrawable mCardBg;
 
     public EqContainerView mEqContainer;
     InfiniteViewPager mPresetPager;
@@ -99,11 +100,71 @@ public class EqualizerFragment extends AudioFxBaseFragment
         mConfig.getCallbacks().addDeviceChangedCallback(this);
         mPresetPageIndicator.notifyDataSetChanged();
         mDataAdapter.notifyDataSetChanged();
+        refreshPresetChips();
     }
 
     @Override
     public void updateFragmentBackgroundColors(int color) {
-        getView().setBackgroundColor(color);
+        // LightningOS: tinted rounded card instead of a full-screen colour
+        if (mCardBg == null) {
+            float d = getResources().getDisplayMetrics().density;
+            mCardBg = new android.graphics.drawable.GradientDrawable();
+            mCardBg.setCornerRadius(28 * d);
+            getView().setBackground(new android.graphics.drawable.InsetDrawable(mCardBg,
+                    (int) (12 * d), (int) (4 * d), (int) (12 * d), (int) (58 * d)));
+            getView().setPadding((int) (16 * d), 0, (int) (16 * d), 0);
+        }
+        mCardBg.setColor(color);
+        syncPresetChips();
+    }
+
+    // LightningOS: preset chips under the card
+    private com.google.android.material.chip.ChipGroup mPresetChips;
+    private int mChipSelected = -1;
+
+    private void setupPresetChips(View root) {
+        mPresetChips = root.findViewById(R.id.preset_chips);
+        refreshPresetChips();
+    }
+
+    private void refreshPresetChips() {
+        if (mPresetChips == null || mEqManager == null) return;
+        mPresetChips.removeAllViews();
+        final int n = mEqManager.getPresetCount();
+        for (int i = 0; i < n; i++) {
+            final int idx = i;
+            com.google.android.material.chip.Chip c =
+                    new com.google.android.material.chip.Chip(mPresetChips.getContext());
+            c.setId(View.generateViewId());
+            c.setText(mEqManager.getLocalizedPresetName(i));
+            c.setCheckable(true);
+            c.setCheckedIconVisible(false);
+            c.setOnClickListener(v -> {
+                if (mEqManager.getCurrentPresetIndex() != idx) jumpToPreset(idx);
+                syncPresetChips();
+            });
+            mPresetChips.addView(c);
+        }
+        mChipSelected = -1;
+        syncPresetChips();
+    }
+
+    private void syncPresetChips() {
+        if (mPresetChips == null || mEqManager == null) return;
+        if (mPresetChips.getChildCount() != mEqManager.getPresetCount()) {
+            refreshPresetChips();
+            return;
+        }
+        final int cur = mEqManager.getCurrentPresetIndex();
+        if (cur == mChipSelected || cur < 0 || cur >= mPresetChips.getChildCount()) return;
+        mChipSelected = cur;
+        for (int i = 0; i < mPresetChips.getChildCount(); i++) {
+            ((com.google.android.material.chip.Chip) mPresetChips.getChildAt(i)).setChecked(i == cur);
+        }
+        final View chip = mPresetChips.getChildAt(cur);
+        final View scroll = (View) mPresetChips.getParent();
+        scroll.post(() -> ((android.widget.HorizontalScrollView) scroll).smoothScrollTo(
+                Math.max(0, chip.getLeft() - (scroll.getWidth() - chip.getWidth()) / 2), 0));
     }
 
     public void jumpToPreset(int index) {
@@ -213,6 +274,7 @@ public class EqualizerFragment extends AudioFxBaseFragment
         );
 
         mDataAdapter = new PresetPagerAdapter(getActivity());
+        setupPresetChips(view);
         mInfiniteAdapter = new InfinitePagerAdapter(mDataAdapter);
 
         mPresetPager.setAdapter(mInfiniteAdapter);

@@ -6,11 +6,15 @@
 -->
 <org.lineageos.audiofx.eq.EqSwipeController
         xmlns:android="http://schemas.android.com/apk/res/android"
+        xmlns:app="http://schemas.android.com/apk/res-auto"
+        android:clipChildren="false"
+        android:clipToPadding="false"
     android:orientation="vertical"
         android:layout_width="match_parent"
         android:layout_height="match_parent">
     <include
             layout="@layout/eq_container"
+            android:layout_marginBottom="10dp"
             android:layout_weight="1"
             android:layout_width="match_parent"
             android:layout_height="0dp"/>
@@ -28,6 +32,7 @@
 
         <org.lineageos.audiofx.viewpagerindicator.CirclePageIndicator
                 android:id="@+id/indicator"
+                android:visibility="gone"
                 android:padding="10dip"
                 android:layout_height="wrap_content"
                 android:layout_width="match_parent"
@@ -41,4 +46,23 @@
         />
 
     </LinearLayout>
+
+    <HorizontalScrollView
+            android:id="@+id/preset_chip_scroll"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="18dp"
+            android:scrollbars="none"
+            android:theme="@style/Theme.Material3.DynamicColors.Dark">
+
+        <com.google.android.material.chip.ChipGroup
+                android:id="@+id/preset_chips"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_vertical"
+                app:singleLine="true"
+                app:singleSelection="true"
+                app:selectionRequired="true"
+                app:chipSpacingHorizontal="8dp" />
+    </HorizontalScrollView>
 </org.lineageos.audiofx.eq.EqSwipeController>
