@@ -333,6 +333,7 @@ public class EqualizerManager {
                 mConfig.updateService(AudioFxService.EQ_CHANGED);
             }
             savePresetsDelayed();
+            org.lineageos.audiofx.widget.EqWidget.requestUpdate(mContext);
         }
     }
 
@@ -363,6 +364,7 @@ public class EqualizerManager {
         if (updateBackend) {
             mConfig.updateService(AudioFxService.EQ_CHANGED);
         }
+        org.lineageos.audiofx.widget.EqWidget.requestUpdate(mContext);
     }
 
     public void setPreset(final int newPresetIndex) {

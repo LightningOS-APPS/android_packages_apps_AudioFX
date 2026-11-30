@@ -55,6 +55,9 @@
     <string name="widget_on">On</string>
     <string name="widget_description">Turn AudioFX on or off and switch sound profiles</string>
 
+    <string name="eq_widget_label">AudioFX equaliser</string>
+    <string name="eq_widget_description">Tap the top or bottom of a bar to raise or lower that band</string>
+
     <!-- Quick Settings -->
     <string name="qs_audiofx">AudioFX</string>
     <string name="qs_sound_profile">Sound profile</string>
@@ -83,7 +86,7 @@
 <b>Extras</b><br/>
 • Live spectrum behind the equaliser<br/>
 • Export and import custom presets<br/>
-• Home screen widget with on/off and profiles<br/><br/>
+• Home screen widgets: on/off and profiles, and a tap-to-adjust equaliser<br/><br/>
 <b>Output</b><br/>
 • Output device pill in the top bar with a quick picker<br/><br/>
 <b>Fixes</b><br/>

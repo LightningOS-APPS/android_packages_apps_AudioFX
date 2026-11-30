@@ -27,6 +27,7 @@ This fork of LineageOS AudioFX has a Material 3 Expressive redesign and extra so
 - Live spectrum behind the EQ bars (Sound sheet → Live spectrum)
 - Export and import custom presets as a JSON file (top-bar menu)
 - Home screen widget with an on/off pill and the four profiles
+- Equaliser widget: tap the top or bottom of a bar to raise or lower that band
 
 **Quick Settings**
 - AudioFX tile: turn effects on or off for the current output
