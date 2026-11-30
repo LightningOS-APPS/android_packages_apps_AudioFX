@@ -160,12 +160,13 @@ public class EqWidget extends AppWidgetProvider {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
-    private static String freqLabel(float khz) {
-        if (khz < 1f) {
-            return String.valueOf(Math.round(khz * 1000));
+    /** Centre frequencies are stored in Hz: 60 -> "60", 3600 -> "3.6k", 14000 -> "14k". */
+    private static String freqLabel(float hz) {
+        if (hz < 1000f) {
+            return String.valueOf(Math.round(hz));
         }
-        final float r = Math.round(khz * 10) / 10f;
-        return (r == (int) r ? String.valueOf((int) r) : String.valueOf(r)) + "k";
+        final float k = Math.round(hz / 100f) / 10f;
+        return (k == (int) k ? String.valueOf((int) k) : String.valueOf(k)) + "k";
     }
 
     private static Bitmap draw(EqualizerManager eq, int bands, int tint, int w, int h, float d) {
