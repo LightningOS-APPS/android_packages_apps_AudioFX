@@ -106,7 +106,7 @@ public class AudioOutputChangeListener extends AudioDeviceCallback {
         final List<AudioDeviceInfo> outputs = new ArrayList<>();
         final int forMusic = mAudioManager.getDevicesForStream(AudioManager.STREAM_MUSIC);
         for (AudioDeviceInfo ai : mAudioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)) {
-            if ((convertDeviceTypeToInternalDevice(ai.getType()) & forMusic) > 0) {
+            if ((org.lineageos.audiofx.Compatibility.toInternalDevice(ai.getType()) & forMusic) > 0) {
                 outputs.add(ai);
             }
         }

@@ -235,4 +235,26 @@ public class Compatibility {
             Log.d(TAG, out);
         }
     }
+
+    // LightningOS: hidden API can be blocked (e.g. on Samsung) - fall back to a table
+    public static int toInternalDevice(int type) {
+        try {
+            return android.media.AudioDeviceInfo.convertDeviceTypeToInternalDevice(type);
+        } catch (Throwable t) {
+            switch (type) {
+                case 1:  return 0x1;        // builtin earpiece
+                case 2:  return 0x2;        // builtin speaker
+                case 3:  return 0x4;        // wired headset
+                case 4:  return 0x8;        // wired headphones
+                case 5:  return 0x20000;    // line analog
+                case 8:  return 0x80;       // bluetooth a2dp
+                case 9:  return 0x400;      // hdmi
+                case 11: return 0x4000;     // usb device
+                case 22: return 0x4000000;  // usb headset
+                case 26: return 0x20000000; // ble headset
+                case 27: return 0x20000001; // ble speaker
+                default: return 0x2;
+            }
+        }
+    }
 }

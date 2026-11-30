@@ -227,7 +227,7 @@ public class MasterConfigControl {
         if (mCurrentDevice == null) {
             final int forMusic = mAudioManager.getDevicesForStream(AudioManager.STREAM_MUSIC);
             for (AudioDeviceInfo ai : getConnectedDevices()) {
-                if ((convertDeviceTypeToInternalDevice(ai.getType()) & forMusic) > 0) {
+                if ((org.lineageos.audiofx.Compatibility.toInternalDevice(ai.getType()) & forMusic) > 0) {
                     return ai;
                 }
             }
