@@ -2,6 +2,11 @@
 
 ## LightningOS: Material 3 Expressive
 
+<p align="center"><img src="screenshots/audiofx_demo.gif" width="260"></p>
+
+![AudioFX screenshots](screenshots/audiofx_screenshots.png)
+
+
 This fork of LineageOS AudioFX has a Material 3 Expressive redesign and extra sound features.
 
 **Look**
