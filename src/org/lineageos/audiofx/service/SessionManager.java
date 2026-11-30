@@ -348,6 +348,19 @@ class SessionManager implements AudioOutputChangeListener.AudioOutputChangedCall
                             prefs.getInt(
                                     org.lineageos.audiofx.Constants.DEVICE_AUDIOFX_OUTPUT_GAIN, 0),
                             toneCurve(prefs));
+                    session.setPrecision(
+                            prefs.getBoolean(
+                                    org.lineageos.audiofx.Constants.DEVICE_AUDIOFX_BITPERFECT, true),
+                            prefs.getInt(
+                                    org.lineageos.audiofx.Constants.DEVICE_AUDIOFX_LIMITER_KNEE, 6),
+                            prefs.getBoolean(
+                                    org.lineageos.audiofx.Constants.DEVICE_AUDIOFX_PBASS_ENABLE,
+                                    false),
+                            prefs.getInt(
+                                    org.lineageos.audiofx.Constants.DEVICE_AUDIOFX_PBASS_GAIN, 6),
+                            prefs.getInt(
+                                    org.lineageos.audiofx.Constants.DEVICE_AUDIOFX_PBASS_CUTOFF,
+                                    100));
                 }
             } catch (Exception e) {
                 Log.e(TAG, "Error setting mastering!", e);

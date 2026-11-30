@@ -213,6 +213,17 @@ public abstract class EffectSet {
     }
 
     /**
+     * @param bitPerfect   neutral effects switch off entirely so audio passes untouched
+     * @param kneeDb       soft-knee width for the limiter, 0 = hard
+     * @param bassOn       precision bass shelf on
+     * @param bassGainDb   -12..12 dB below the cutoff (negative = low cut)
+     * @param bassCutoffHz shelf / crossover frequency
+     */
+    public void setPrecision(boolean bitPerfect, int kneeDb, boolean bassOn, float bassGainDb,
+            float bassCutoffHz) {
+    }
+
+    /**
      * How long should we delay for when releasing the effects? This helps certain effect
      * implementations when the app is reusing a session ID. By default this behavior is disabled.
      */

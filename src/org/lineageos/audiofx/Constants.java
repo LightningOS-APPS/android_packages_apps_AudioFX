@@ -63,6 +63,11 @@ public class Constants {
     public static final String DEVICE_AUDIOFX_LOUDNESS_COMP = "audiofx.loudness.comp";
     public static final String DEVICE_AUDIOFX_HP_MODEL = "audiofx.headphone.model";
     public static final String DEVICE_AUDIOFX_HP_STRENGTH = "audiofx.headphone.strength";
+    public static final String DEVICE_AUDIOFX_BITPERFECT = "audiofx.bitperfect";
+    public static final String DEVICE_AUDIOFX_LIMITER_KNEE = "audiofx.limiter.knee";
+    public static final String DEVICE_AUDIOFX_PBASS_ENABLE = "audiofx.pbass.enable";
+    public static final String DEVICE_AUDIOFX_PBASS_GAIN = "audiofx.pbass.gain";
+    public static final String DEVICE_AUDIOFX_PBASS_CUTOFF = "audiofx.pbass.cutoff";
 
     public static final String DEVICE_AUDIOFX_EQ_PRESET = "audiofx.eq.preset";
     public static final String DEVICE_AUDIOFX_EQ_PRESET_LEVELS = "audiofx.eq.preset.levels";

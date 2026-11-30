@@ -130,6 +130,18 @@
     <string name="engine_software">Android software</string>
     <string name="engine_missing">Not available on this device</string>
 
+    <!-- Precision -->
+    <string name="pbass">Precision bass</string>
+    <string name="pbass_summary">A clean shelf below an exact cutoff, great for IEMs and studio monitors. Negative gain works as a low cut.</string>
+    <string name="pbass_gain">Gain</string>
+    <string name="pbass_cutoff">Cutoff</string>
+    <string name="hz_value">%1$d Hz</string>
+    <string name="limiter_knee">Limiter knee</string>
+    <string name="knee_hard">Hard</string>
+    <string name="knee_soft">Soft · %1$d dB</string>
+    <string name="bitperfect">Bit-perfect when neutral</string>
+    <string name="bitperfect_summary">Effects with nothing to do switch off completely, so your audio passes through untouched at full resolution</string>
+
     <!-- Quick Settings -->
     <string name="qs_audiofx">AudioFX</string>
     <string name="qs_sound_profile">Sound profile</string>
@@ -159,7 +171,8 @@
 • Left/right balance and night mode (manual or automatic)<br/>
 • Optional 10-band equaliser<br/>
 • Mono audio<br/>
-• Mastering: auto headroom, safety limiter, output gain and ISO 226 loudness compensation<br/>
+• Mastering: auto headroom, soft-knee safety limiter, output gain and ISO 226 loudness compensation<br/>
+• Precision bass with an exact cutoff, and bit-perfect passthrough when neutral<br/>
 • Quick Settings tiles: AudioFX on/off and sound profile<br/>
 • Per-app profiles, and automatic Movie/Game for videos and games<br/>
 • Each headphone remembers its own settings<br/><br/>

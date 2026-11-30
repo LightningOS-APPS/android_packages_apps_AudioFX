@@ -308,6 +308,63 @@ public final class SoundSheet {
             config.updateService(AudioFxService.DYNAMICS_CHANGED);
         });
 
+        // Precision bass, limiter knee and bit-perfect
+        final MaterialSwitch pbass = root.findViewById(R.id.pbass_switch);
+        final Slider pbassGain = root.findViewById(R.id.pbass_gain_slider);
+        final Slider pbassCut = root.findViewById(R.id.pbass_cutoff_slider);
+        final TextView pbassGainValue = root.findViewById(R.id.pbass_gain_value);
+        final TextView pbassCutValue = root.findViewById(R.id.pbass_cutoff_value);
+        final Slider knee = root.findViewById(R.id.knee_slider);
+        final TextView kneeValue = root.findViewById(R.id.knee_value);
+        final MaterialSwitch bitPerfect = root.findViewById(R.id.bitperfect_switch);
+        pbass.setChecked(mp.getBoolean(Constants.DEVICE_AUDIOFX_PBASS_ENABLE, false));
+        final float pg = Math.max(-12, Math.min(12, mp.getInt(Constants.DEVICE_AUDIOFX_PBASS_GAIN, 6)));
+        final int pc = Math.max(20, Math.min(300, mp.getInt(Constants.DEVICE_AUDIOFX_PBASS_CUTOFF, 100)));
+        pbassGain.setValue(pg);
+        pbassCut.setValue(Math.round(pc / 5f) * 5f);
+        pbassGainValue.setText(activity.getString(R.string.db_value, (pg > 0 ? "+" : "") + (int) pg));
+        pbassCutValue.setText(activity.getString(R.string.hz_value, pc));
+        final int kn = Math.max(0, Math.min(12, mp.getInt(Constants.DEVICE_AUDIOFX_LIMITER_KNEE, 6)));
+        knee.setValue(kn);
+        kneeValue.setText(kn == 0 ? activity.getString(R.string.knee_hard)
+                : activity.getString(R.string.knee_soft, kn));
+        bitPerfect.setChecked(mp.getBoolean(Constants.DEVICE_AUDIOFX_BITPERFECT, true));
+        for (View v : new View[]{pbass, pbassGain, pbassCut, knee, bitPerfect}) {
+            v.setEnabled(dpAvailable);
+        }
+        pbass.setOnCheckedChangeListener((b, on) -> {
+            config.getPrefs().edit().putBoolean(Constants.DEVICE_AUDIOFX_PBASS_ENABLE, on).apply();
+            config.updateService(AudioFxService.DYNAMICS_CHANGED);
+        });
+        bitPerfect.setOnCheckedChangeListener((b, on) -> {
+            config.getPrefs().edit().putBoolean(Constants.DEVICE_AUDIOFX_BITPERFECT, on).apply();
+            config.updateService(AudioFxService.ALL_CHANGED);
+        });
+        pbassGain.addOnChangeListener((sl, value, fromUser) -> {
+            pbassGainValue.setText(activity.getString(R.string.db_value,
+                    (value > 0 ? "+" : "") + (value == (int) value ? String.valueOf((int) value)
+                            : String.valueOf(value))));
+            if (!fromUser) return;
+            config.getPrefs().edit().putInt(Constants.DEVICE_AUDIOFX_PBASS_GAIN,
+                    Math.round(value)).apply();
+            config.updateService(AudioFxService.DYNAMICS_CHANGED);
+        });
+        pbassCut.addOnChangeListener((sl, value, fromUser) -> {
+            pbassCutValue.setText(activity.getString(R.string.hz_value, (int) value));
+            if (!fromUser) return;
+            config.getPrefs().edit().putInt(Constants.DEVICE_AUDIOFX_PBASS_CUTOFF,
+                    (int) value).apply();
+            config.updateService(AudioFxService.DYNAMICS_CHANGED);
+        });
+        knee.addOnChangeListener((sl, value, fromUser) -> {
+            final int v = (int) value;
+            kneeValue.setText(v == 0 ? activity.getString(R.string.knee_hard)
+                    : activity.getString(R.string.knee_soft, v));
+            if (!fromUser) return;
+            config.getPrefs().edit().putInt(Constants.DEVICE_AUDIOFX_LIMITER_KNEE, v).apply();
+            config.updateService(AudioFxService.DYNAMICS_CHANGED);
+        });
+
         // Mono audio: the system-wide accessibility setting
         final MaterialSwitch mono = root.findViewById(R.id.mono_switch);
         final android.content.ContentResolver cr = activity.getContentResolver();

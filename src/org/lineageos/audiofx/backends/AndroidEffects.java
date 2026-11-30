@@ -57,6 +57,15 @@ class AndroidEffects extends EffectSetWithAndroidEq {
     private float[] mEqLevels = new float[0];
     private boolean mBassOn;
     private int mBassStrength;
+    private boolean mVirtOn;
+    private int mVirtStrength;
+
+    // LightningOS: precision options
+    private boolean mBitPerfect = true;   // neutral effects switch off entirely
+    private int mKneeDb = 6;              // 0 = hard limiter only
+    private boolean mPBassOn;
+    private float mPBassGainDb;
+    private float mPBassCutoffHz = 100f;
 
     // tone shaping per 10-band region (TenBandEq.CUTOFFS_HZ)
     private static final float[] DIALOGUE_DB = {-3f, -3f, -3f, -1.5f, 1f, 3f, 5f, 4f, 1.5f, 1f};
@@ -85,7 +94,7 @@ class AndroidEffects extends EffectSetWithAndroidEq {
             DynamicsProcessing.Config config = new DynamicsProcessing.Config.Builder(
                     DynamicsProcessing.VARIANT_FAVOR_FREQUENCY_RESOLUTION, 2,
                     true, org.lineageos.audiofx.TenBandEq.BANDS, // pre-eq (10-band mode)
-                    true, 1,  // multi-band compressor (one band = leveller)
+                    true, 2,  // multi-band compressor: [bass shelf | rest]
                     true, org.lineageos.audiofx.TenBandEq.BANDS, // post-eq (tone + mastering)
                     true)     // limiter
                     .build();
@@ -213,7 +222,7 @@ class AndroidEffects extends EffectSetWithAndroidEq {
         mBassOn = enable;
         try {
             if (mBassBoost != null) {
-                mBassBoost.setEnabled(enable);
+                mBassBoost.setEnabled(enable && !(mBitPerfect && mBassStrength <= 0));
             }
         } catch (Exception e) {
             Log.e(TAG, "Unable to " + (enable ? "enable" : "disable") + " bass boost!", e);
@@ -225,13 +234,15 @@ class AndroidEffects extends EffectSetWithAndroidEq {
         mBassStrength = strength;
         applyDynamics();
         setParameterSafe(mBassBoost, BassBoost.PARAM_STRENGTH, strength);
+        if (mBassOn) enableBassBoost(true);
     }
 
     @Override
     public void enableVirtualizer(boolean enable) {
+        mVirtOn = enable;
         try {
             if (mVirtualizer != null) {
-                mVirtualizer.setEnabled(enable);
+                mVirtualizer.setEnabled(enable && !(mBitPerfect && mVirtStrength <= 0));
             }
         } catch (Exception e) {
             Log.e(TAG, "Unable to " + (enable ? "enable" : "disable") + " virtualizer!", e);
@@ -240,7 +251,9 @@ class AndroidEffects extends EffectSetWithAndroidEq {
 
     @Override
     public void setVirtualizerStrength(short strength) {
+        mVirtStrength = strength;
         setParameterSafe(mVirtualizer, Virtualizer.PARAM_STRENGTH, strength);
+        if (mVirtOn) enableVirtualizer(true);
     }
 
     @Override
@@ -297,6 +310,7 @@ class AndroidEffects extends EffectSetWithAndroidEq {
             } catch (Exception e) {
                 Log.e(TAG, "Unable to set 10-band levels", e);
             }
+            updateNativeEq(levels);
             applyDynamics();
             return;
         }
@@ -309,6 +323,36 @@ class AndroidEffects extends EffectSetWithAndroidEq {
             mPreEqActive = false;
         }
         super.setEqualizerLevelsDecibels(levels);
+        updateNativeEq(levels);
+        applyDynamics();
+    }
+
+    /** LightningOS: bit-perfect — a flat native equaliser is switched off, not run at 0 dB. */
+    private void updateNativeEq(float[] levels) {
+        if (!mGlobalEnabled) return;
+        boolean flat = true;
+        if (levels != null) {
+            for (float l : levels) {
+                if (Math.abs(l) > 0.01f) {
+                    flat = false;
+                    break;
+                }
+            }
+        }
+        enableEqualizer(!(mBitPerfect && (flat || mPreEqActive)));
+    }
+
+    @Override
+    public void setPrecision(boolean bitPerfect, int kneeDb, boolean bassOn, float bassGainDb,
+            float bassCutoffHz) {
+        mBitPerfect = bitPerfect;
+        mKneeDb = Math.max(0, Math.min(12, kneeDb));
+        mPBassOn = bassOn;
+        mPBassGainDb = Math.max(-12f, Math.min(12f, bassGainDb));
+        mPBassCutoffHz = Math.max(20f, Math.min(500f, bassCutoffHz));
+        enableBassBoost(mBassOn);
+        enableVirtualizer(mVirtOn);
+        updateNativeEq(mEqLevels);
         applyDynamics();
     }
 
@@ -385,20 +429,34 @@ class AndroidEffects extends EffectSetWithAndroidEq {
         }
         final int bands = org.lineageos.audiofx.TenBandEq.BANDS;
         try {
-            // Compressor: leveller is gentle, night mode squeezes harder
+            // Multi-band compressor, 2 bands split at the precision-bass cutoff:
+            //  - leveller / night: compression on both bands (soft 8 dB knee)
+            //  - soft-knee limiter: gentle 20:1 just under the ceiling
+            //  - precision bass: band 0 post gain = an exact-cutoff low shelf (or low cut)
             final boolean compress = mLeveler || mNight;
-            mDynamics.setMbcAllChannelsTo(new DynamicsProcessing.Mbc(true, compress, 1));
-            mDynamics.setMbcBandAllChannelsTo(0, new DynamicsProcessing.MbcBand(
-                    compress, 20000f,
-                    mNight ? 5f : 10f,      // attack ms
-                    mNight ? 300f : 250f,   // release ms
-                    mNight ? 5f : 3f,       // ratio
-                    mNight ? -38f : -28f,   // threshold dB
-                    8f,                     // knee width dB
-                    -90f,                   // noise gate threshold dB
-                    1f,                     // expander ratio
-                    0f,                     // pre gain dB
-                    !compress ? 0f : (mNight ? 10f : 8f))); // make-up gain dB
+            final boolean pbass = mPBassOn && mPBassGainDb != 0f;
+            final boolean softLimit = mLimiterOn && mKneeDb > 0 && !compress;
+            final boolean mbcOn = compress || pbass || softLimit;
+            mDynamics.setMbcAllChannelsTo(new DynamicsProcessing.Mbc(true, mbcOn, 2));
+            final float makeup = !compress ? 0f : (mNight ? 10f : 8f);
+            for (int band = 0; band < 2; band++) {
+                final float cutoff = band == 0 ? (pbass ? mPBassCutoffHz : 120f) : 20000f;
+                final float post = makeup + (band == 0 && pbass ? mPBassGainDb : 0f);
+                final DynamicsProcessing.MbcBand mb;
+                if (compress) {
+                    mb = new DynamicsProcessing.MbcBand(true, cutoff,
+                            mNight ? 5f : 10f, mNight ? 300f : 250f, mNight ? 5f : 3f,
+                            mNight ? -38f : -28f, 8f, -90f, 1f, 0f, post);
+                } else if (softLimit) {
+                    mb = new DynamicsProcessing.MbcBand(true, cutoff,
+                            1f, 80f, 20f, -1f - mKneeDb / 2f, mKneeDb, -90f, 1f, 0f, post);
+                } else {
+                    // no compression: ratio 1, only the band's gain
+                    mb = new DynamicsProcessing.MbcBand(mbcOn, cutoff,
+                            1f, 50f, 1f, 0f, 0f, -90f, 1f, 0f, post);
+                }
+                mDynamics.setMbcBandAllChannelsTo(band, mb);
+            }
 
             // Post-EQ: tone shaping + loudness compensation, then output gain on top
             float toneBoost = 0f;
@@ -420,7 +478,8 @@ class AndroidEffects extends EffectSetWithAndroidEq {
             // Auto headroom: pull the input down by the biggest boost so nothing clips
             float eqPeak = 0f;
             for (float l : mEqLevels) eqPeak = Math.max(eqPeak, l);
-            final float bassDb = mBassOn ? mBassStrength / 1000f * 9f : 0f;
+            final float bassDb = (mBassOn ? mBassStrength / 1000f * 9f : 0f)
+                    + (pbass ? Math.max(0f, mPBassGainDb) : 0f);
             final float headroom = mHeadroomAuto
                     ? Math.min(24f, eqPeak + toneBoost + bassDb) : 0f;
 
@@ -435,7 +494,11 @@ class AndroidEffects extends EffectSetWithAndroidEq {
                     ? new DynamicsProcessing.Limiter(true, limit, 0, 1f, 60f, 10f, -2f, 0f)
                     : new DynamicsProcessing.Limiter(true, limit, 0, 0.5f, 50f, 20f, -1f, 0f));
 
-            mDynamicsWanted = compress || postOn || mBalance != 0 || headroom > 0f || limit;
+            // Bit-perfect: with nothing to do (no boost, cut, compression or balance) the whole
+            // chain switches off instead of passing audio through at unity gain
+            final boolean active = compress || pbass || postOn || mBalance != 0
+                    || headroom > 0f || mPreEqActive;
+            mDynamicsWanted = mBitPerfect ? active : (active || limit);
             updateDynamicsEnabled();
         } catch (Exception e) {
             Log.e(TAG, "Unable to apply dynamics", e);
