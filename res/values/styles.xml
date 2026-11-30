@@ -8,6 +8,8 @@
 <resources>
     <style name="AppThemeV2" parent="android:Theme.Material">
         <item name="android:actionBarStyle">@style/ActionBar</item>
+        <item name="android:windowBackground">@color/knob_container_background</item>
+        <item name="android:statusBarColor">@color/knob_container_background</item>
         <item name="android:colorAccent">@color/white</item>
         <item name="android:popupTheme">@style/AppThemeV2.Popup</item>
         <item name="android:navigationBarColor">@color/knob_container_background</item>
@@ -17,6 +19,7 @@
         <item name="android:titleTextStyle">@style/AppThemeV2.ActionBar.TitleTextStyle</item>
         <item name="android:subtitleTextStyle">@style/AppThemeV2.ActionBar.SubtitleTextStyle</item>
         <item name="android:background">@color/knob_container_background</item>
+        <item name="android:elevation">0dp</item>
     </style>
 
     <style name="AppThemeV2.ActionBar.TitleTextStyle" parent="@android:style/TextAppearance.Material.Widget.ActionBar.Title">
