@@ -20,6 +20,8 @@ This fork of LineageOS AudioFX has a Material 3 Expressive redesign and extra so
 - Volume leveller and dialogue enhancer (Android's DynamicsProcessing)
 - Spatial audio toggle on devices that support it
 - Left/right balance and night mode (manual, or automatic from 10 pm to 7 am)
+- Per-app profiles, plus automatic Movie and Game profiles for video and game audio
+- Each output (speaker, wired, every Bluetooth headset) remembers its own settings
 
 **Quick Settings**
 - AudioFX tile: turn effects on or off for the current output

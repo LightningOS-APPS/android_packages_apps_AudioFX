@@ -147,7 +147,13 @@ public class AudioFxService extends Service
                     update(intent.getIntExtra(EXTRA_FLAGS, ALL_CHANGED));
                 }
             } else if (action.equals(AudioEffect.ACTION_OPEN_AUDIO_EFFECT_CONTROL_SESSION)) {
-                mSessionManager.addSession(sessionId);
+                final int contentType = intent.getIntExtra(AudioEffect.EXTRA_CONTENT_TYPE,
+                        AudioEffect.CONTENT_TYPE_MUSIC);
+                if (pkg != null && !pkg.equals(getPackageName())) {
+                    org.lineageos.audiofx.SoundProfiles.rememberApp(
+                            org.lineageos.audiofx.Constants.getGlobalPrefs(this), pkg);
+                }
+                mSessionManager.addSession(sessionId, pkg, contentType);
             } else if (action.equals(AudioEffect.ACTION_CLOSE_AUDIO_EFFECT_CONTROL_SESSION)) {
                 mSessionManager.removeSession(sessionId);
             }

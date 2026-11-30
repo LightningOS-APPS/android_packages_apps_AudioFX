@@ -37,30 +37,18 @@ import java.util.UUID;
  */
 public final class SoundSheet {
 
-    public static final String PROFILE_CUSTOM = "custom";
-    public static final String PROFILE_MUSIC = "music";
-    public static final String PROFILE_MOVIE = "movie";
-    public static final String PROFILE_GAME = "game";
-    public static final String PROFILE_VOICE = "voice";
+    public static final String PROFILE_CUSTOM = org.lineageos.audiofx.SoundProfiles.PROFILE_CUSTOM;
+    public static final String PROFILE_MUSIC = org.lineageos.audiofx.SoundProfiles.PROFILE_MUSIC;
+    public static final String PROFILE_MOVIE = org.lineageos.audiofx.SoundProfiles.PROFILE_MOVIE;
+    public static final String PROFILE_GAME = org.lineageos.audiofx.SoundProfiles.PROFILE_GAME;
+    public static final String PROFILE_VOICE = org.lineageos.audiofx.SoundProfiles.PROFILE_VOICE;
 
     private static final String[] PROFILES = {
             PROFILE_MUSIC, PROFILE_MOVIE, PROFILE_GAME, PROFILE_VOICE, PROFILE_CUSTOM
     };
 
-    // bass %, virtualiser %, loudness %, leveller, dialogue
     private static int[] profileValues(String profile) {
-        switch (profile) {
-            case PROFILE_MUSIC:
-                return new int[]{40, 30, 15, 0, 0};
-            case PROFILE_MOVIE:
-                return new int[]{50, 60, 30, 1, 1};
-            case PROFILE_GAME:
-                return new int[]{35, 70, 20, 0, 0};
-            case PROFILE_VOICE:
-                return new int[]{0, 0, 40, 1, 1};
-            default:
-                return null;
-        }
+        return org.lineageos.audiofx.SoundProfiles.values(profile);
     }
 
     private SoundSheet() {
@@ -163,6 +151,23 @@ public final class SoundSheet {
         final TextView balanceValue = root.findViewById(R.id.balance_value);
         final MaterialSwitch night = root.findViewById(R.id.night_switch);
         final MaterialSwitch nightAuto = root.findViewById(R.id.night_auto_switch);
+        final MaterialSwitch perAppAuto = root.findViewById(R.id.perapp_auto_switch);
+        final TextView deviceLabel = root.findViewById(R.id.sound_device);
+
+        // Headphone memory: every output keeps its own settings, so say which one this is
+        deviceLabel.setText(activity.getString(R.string.sound_for_device,
+                MasterConfigControl.getDeviceDisplayString(activity, config.getCurrentDevice())));
+
+        // Per-app profiles
+        perAppAuto.setChecked(config.getGlobalPrefs().getBoolean(
+                org.lineageos.audiofx.SoundProfiles.GLOBAL_PERAPP_AUTO, true));
+        perAppAuto.setOnCheckedChangeListener((b, on) -> {
+            config.getGlobalPrefs().edit().putBoolean(
+                    org.lineageos.audiofx.SoundProfiles.GLOBAL_PERAPP_AUTO, on).apply();
+            config.updateService(AudioFxService.ALL_CHANGED);
+        });
+        root.findViewById(R.id.app_profiles_button).setOnClickListener(
+                v -> AppProfilesDialog.show(activity));
 
         final boolean hasLoudness = isEffectAvailable(AudioEffect.EFFECT_TYPE_LOUDNESS_ENHANCER);
         final boolean hasDynamics =

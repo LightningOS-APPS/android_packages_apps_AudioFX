@@ -35,8 +35,8 @@ public class ServiceDispatcher extends BroadcastReceiver {
             return;
         }
 
-        // check if it's music
-        if (contentType != AudioEffect.CONTENT_TYPE_MUSIC) {
+        // LightningOS: music, movies and games get effects; never touch voice calls
+        if (contentType == AudioEffect.CONTENT_TYPE_VOICE) {
             return;
         }
 

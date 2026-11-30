@@ -210,6 +210,10 @@ public abstract class EffectSet {
         return 0;
     }
 
+    public int getSessionId() {
+        return mSessionId;
+    }
+
     public boolean isMarkedForDeath() {
         return mMarkedForDeath;
     }

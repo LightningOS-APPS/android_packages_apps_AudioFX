@@ -53,6 +53,10 @@ class SessionManager implements AudioOutputChangeListener.AudioOutputChangedCall
 
     private AudioDeviceInfo mCurrentDevice = null;
 
+    // LightningOS: which app owns each session, and what it says it's playing
+    private final SparseArray<String> mSessionPackagesL = new SparseArray<>();
+    private final android.util.SparseIntArray mSessionContentL = new android.util.SparseIntArray();
+
     // audio priority handler messages
     private static final int MSG_UPDATE_DSP = 100;
     private static final int MSG_ADD_SESSION = 101;
@@ -88,6 +92,16 @@ class SessionManager implements AudioOutputChangeListener.AudioOutputChangedCall
         synchronized (mAudioSessionsL) {
             mHandler.obtainMessage(MSG_UPDATE_EQ_OVERRIDE, band, 0, level).sendToTarget();
         }
+    }
+
+    public void addSession(int stream, String pkg, int contentType) {
+        synchronized (mAudioSessionsL) {
+            if (pkg != null) {
+                mSessionPackagesL.put(stream, pkg);
+            }
+            mSessionContentL.put(stream, contentType);
+        }
+        addSession(stream);
     }
 
     public void addSession(int stream) {
@@ -163,6 +177,18 @@ class SessionManager implements AudioOutputChangeListener.AudioOutputChangedCall
         final boolean globalEnabled = prefs.getBoolean(DEVICE_AUDIOFX_GLOBAL_ENABLE,
                 DEVICE_DEFAULT_GLOBAL_ENABLE);
 
+        // LightningOS: per-app / per-content profile overrides device sound settings
+        final int sid = session.getSessionId();
+        final String profile = org.lineageos.audiofx.SoundProfiles.effectiveProfile(
+                org.lineageos.audiofx.Constants.getGlobalPrefs(mContext),
+                mSessionPackagesL.get(sid),
+                mSessionContentL.get(sid, android.media.audiofx.AudioEffect.CONTENT_TYPE_MUSIC));
+        final int[] ov = org.lineageos.audiofx.SoundProfiles.values(profile);
+        // AudioFX keeps bass/virtualiser off on the built-in speaker
+        final boolean speaker = mCurrentDevice != null
+                && mCurrentDevice.getType() == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER;
+        final boolean ovKnobs = ov != null && !speaker;
+
         if ((flags & ALL_CHANGED) > 0) {
             // global bypass toggle
             session.setGlobalEnabled(globalEnabled);
@@ -193,10 +219,11 @@ class SessionManager implements AudioOutputChangeListener.AudioOutputChangedCall
             // bass
             try {
                 if ((flags & BASS_BOOST_CHANGED) > 0 && session.hasBassBoost()) {
-                    boolean enable = prefs.getBoolean(DEVICE_AUDIOFX_BASS_ENABLE, false);
+                    boolean enable = ovKnobs ? ov[0] > 0
+                            : prefs.getBoolean(DEVICE_AUDIOFX_BASS_ENABLE, false);
                     session.enableBassBoost(enable);
-                    session.setBassBoostStrength(Short.valueOf(prefs
-                            .getString(DEVICE_AUDIOFX_BASS_STRENGTH, "0")));
+                    session.setBassBoostStrength(ovKnobs ? (short) (ov[0] * 10)
+                            : Short.valueOf(prefs.getString(DEVICE_AUDIOFX_BASS_STRENGTH, "0")));
                 }
             } catch (Exception e) {
                 Log.e(TAG, "Error enabling bass boost!", e);
@@ -217,10 +244,12 @@ class SessionManager implements AudioOutputChangeListener.AudioOutputChangedCall
             // virtualizer
             try {
                 if ((flags & VIRTUALIZER_CHANGED) > 0 && session.hasVirtualizer()) {
-                    boolean enable = prefs.getBoolean(DEVICE_AUDIOFX_VIRTUALIZER_ENABLE, false);
+                    boolean enable = ovKnobs ? ov[1] > 0
+                            : prefs.getBoolean(DEVICE_AUDIOFX_VIRTUALIZER_ENABLE, false);
                     session.enableVirtualizer(enable);
-                    session.setVirtualizerStrength(Short.valueOf(prefs.getString(
-                            DEVICE_AUDIOFX_VIRTUALIZER_STRENGTH, "0")));
+                    session.setVirtualizerStrength(ovKnobs ? (short) (ov[1] * 10)
+                            : Short.valueOf(prefs.getString(
+                                    DEVICE_AUDIOFX_VIRTUALIZER_STRENGTH, "0")));
                 }
             } catch (Exception e) {
                 Log.e(TAG, "Error enabling virtualizer!");
@@ -230,8 +259,8 @@ class SessionManager implements AudioOutputChangeListener.AudioOutputChangedCall
             try {
                 if ((flags & AudioFxService.VOLUME_BOOST_CHANGED) > 0
                         && session.hasLoudnessEnhancer()) {
-                    session.setLoudnessGain(prefs.getInt(
-                            org.lineageos.audiofx.Constants.DEVICE_AUDIOFX_LOUDNESS_STRENGTH, 0)
+                    session.setLoudnessGain((ov != null ? ov[2] : prefs.getInt(
+                            org.lineageos.audiofx.Constants.DEVICE_AUDIOFX_LOUDNESS_STRENGTH, 0))
                             * 12);
                 }
             } catch (Exception e) {
@@ -249,10 +278,10 @@ class SessionManager implements AudioOutputChangeListener.AudioOutputChangedCall
                             org.lineageos.audiofx.Constants.DEVICE_AUDIOFX_NIGHT_ENABLE, false)
                             || (nightAuto && (hour >= 22 || hour < 7));
                     session.setDynamics(
-                            prefs.getBoolean(
+                            ov != null ? ov[3] == 1 : prefs.getBoolean(
                                     org.lineageos.audiofx.Constants.DEVICE_AUDIOFX_LEVELER_ENABLE,
                                     false),
-                            prefs.getBoolean(
+                            ov != null ? ov[4] == 1 : prefs.getBoolean(
                                     org.lineageos.audiofx.Constants.DEVICE_AUDIOFX_DIALOGUE_ENABLE,
                                     false),
                             night,
@@ -325,6 +354,8 @@ class SessionManager implements AudioOutputChangeListener.AudioOutputChangedCall
                             mHandler.removeMessages(MSG_UPDATE_FOR_SESSION, sessionId);
                             session.release();
                             mAudioSessionsL.remove(sessionId);
+                            mSessionPackagesL.remove(sessionId);
+                            mSessionContentL.delete(sessionId);
                             if (DEBUG) Log.w(TAG, "removed and released sessionId=" + sessionId);
                         }
 

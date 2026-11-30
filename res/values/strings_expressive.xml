@@ -35,6 +35,14 @@
     <string name="sound_night_auto">Turn on automatically at night</string>
     <string name="sound_night_auto_summary">10 pm to 7 am, applied when playback starts</string>
 
+    <!-- Per-app profiles + headphone memory -->
+    <string name="sound_for_device">Settings for %1$s</string>
+    <string name="perapp_auto">Match what\'s playing</string>
+    <string name="perapp_auto_summary">Movies and videos use Movie, games use Game</string>
+    <string name="app_profiles">App profiles</string>
+    <string name="app_profiles_empty">Apps appear here after they play audio.</string>
+    <string name="app_profile_follow">Follow device settings</string>
+
     <!-- Quick Settings -->
     <string name="qs_audiofx">AudioFX</string>
     <string name="qs_sound_profile">Sound profile</string>
@@ -57,7 +65,9 @@
 • Loudness boost, volume leveller and dialogue enhancer<br/>
 • Spatial audio toggle on supported devices<br/>
 • Left/right balance and night mode (manual or automatic)<br/>
-• Quick Settings tiles: AudioFX on/off and sound profile<br/><br/>
+• Quick Settings tiles: AudioFX on/off and sound profile<br/>
+• Per-app profiles, and automatic Movie/Game for videos and games<br/>
+• Each headphone remembers its own settings<br/><br/>
 <b>Output</b><br/>
 • Output device pill in the top bar with a quick picker<br/><br/>
 <b>Fixes</b><br/>
