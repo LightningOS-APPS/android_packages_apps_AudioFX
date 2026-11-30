@@ -289,7 +289,9 @@ public class EqContainerView extends FrameLayout
     }
 
     public EqBarView startTouchingBarUnder(MotionEvent event) {
-        EqBarView foundBar = findBar(event.getX(), event.getY(), mBarViews);
+        // LightningOS: the event comes from the parent, so convert into our coordinates
+        EqBarView foundBar = findBar(event.getX() - getLeft(), event.getY() - getTop(),
+                mBarViews);
         if (foundBar != null) {
             foundBar.updateHeight();
 

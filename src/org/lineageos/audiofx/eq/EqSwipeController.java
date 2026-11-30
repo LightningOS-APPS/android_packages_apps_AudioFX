@@ -104,6 +104,14 @@ public class EqSwipeController extends LinearLayout {
                             mBar = mEq.startTouchingBarUnder(event);
                         }
                     }
+                    // LightningOS: grab a bar on a clear vertical drag, no hold needed
+                    if (!mBarActive && !mEqManager.isChangingPresets()
+                            && !mEqManager.isEqualizerLocked()
+                            && Math.abs(deltaY) > touchSlop
+                            && Math.abs(deltaY) > Math.abs(deltaX) * 2f) {
+                        mBar = mEq.startTouchingBarUnder(event);
+                        mBarActive = mBar != null;
+                    }
                 }
 
                 break;
