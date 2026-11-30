@@ -184,6 +184,43 @@ public final class SoundSheet {
             }
         });
 
+        // Mastering: headroom, limiter, ISO 226 loudness compensation, output gain
+        final MaterialSwitch headroom = root.findViewById(R.id.headroom_switch);
+        final MaterialSwitch limiter = root.findViewById(R.id.limiter_switch);
+        final MaterialSwitch loudComp = root.findViewById(R.id.loudness_comp_switch);
+        final Slider outGain = root.findViewById(R.id.output_gain_slider);
+        final TextView outGainValue = root.findViewById(R.id.output_gain_value);
+        final SharedPreferences mp = config.getPrefs();
+        final boolean dpAvailable =
+                isEffectAvailable(AudioEffect.EFFECT_TYPE_DYNAMICS_PROCESSING);
+        headroom.setChecked(mp.getBoolean(Constants.DEVICE_AUDIOFX_HEADROOM_AUTO, true));
+        limiter.setChecked(mp.getBoolean(Constants.DEVICE_AUDIOFX_LIMITER, true));
+        loudComp.setChecked(mp.getBoolean(Constants.DEVICE_AUDIOFX_LOUDNESS_COMP, false));
+        final int gain = Math.max(-12, Math.min(12, mp.getInt(Constants.DEVICE_AUDIOFX_OUTPUT_GAIN, 0)));
+        outGain.setValue(gain);
+        outGainValue.setText(activity.getString(R.string.db_value, (gain > 0 ? "+" : "") + gain));
+        for (MaterialSwitch m : new MaterialSwitch[]{headroom, limiter, loudComp}) {
+            m.setEnabled(dpAvailable);
+        }
+        outGain.setEnabled(dpAvailable);
+        final android.widget.CompoundButton.OnCheckedChangeListener master = (b, on) -> {
+            final String key = b == headroom ? Constants.DEVICE_AUDIOFX_HEADROOM_AUTO
+                    : b == limiter ? Constants.DEVICE_AUDIOFX_LIMITER
+                    : Constants.DEVICE_AUDIOFX_LOUDNESS_COMP;
+            config.getPrefs().edit().putBoolean(key, on).apply();
+            config.updateService(AudioFxService.DYNAMICS_CHANGED);
+        };
+        headroom.setOnCheckedChangeListener(master);
+        limiter.setOnCheckedChangeListener(master);
+        loudComp.setOnCheckedChangeListener(master);
+        outGain.addOnChangeListener((sl, value, fromUser) -> {
+            final int v = (int) value;
+            outGainValue.setText(activity.getString(R.string.db_value, (v > 0 ? "+" : "") + v));
+            if (!fromUser) return;
+            config.getPrefs().edit().putInt(Constants.DEVICE_AUDIOFX_OUTPUT_GAIN, v).apply();
+            config.updateService(AudioFxService.DYNAMICS_CHANGED);
+        });
+
         // Mono audio: the system-wide accessibility setting
         final MaterialSwitch mono = root.findViewById(R.id.mono_switch);
         final android.content.ContentResolver cr = activity.getContentResolver();

@@ -74,6 +74,17 @@
     <string name="mono_summary">Play the same sound in both ears</string>
     <string name="mono_unavailable">Mono audio can\'t be changed here</string>
 
+    <string name="mastering">Mastering</string>
+    <string name="headroom">Auto headroom</string>
+    <string name="headroom_summary">Lowers the input by the biggest EQ, bass or tone boost so nothing clips</string>
+    <string name="limiter">Safety limiter</string>
+    <string name="limiter_summary">Brick-wall limiter at −1 dBFS catches any peaks that are left</string>
+    <string name="loudness_comp">Loudness compensation</string>
+    <string name="loudness_comp_summary">ISO 226 equal-loudness: keeps bass and treble balanced as you turn the volume down</string>
+    <string name="output_gain">Output gain</string>
+    <string name="output_gain_summary">Trim the overall level before the limiter</string>
+    <string name="db_value">%1$s dB</string>
+
     <!-- Quick Settings -->
     <string name="qs_audiofx">AudioFX</string>
     <string name="qs_sound_profile">Sound profile</string>
@@ -100,6 +111,7 @@
 • Left/right balance and night mode (manual or automatic)<br/>
 • Optional 10-band equaliser<br/>
 • Mono audio<br/>
+• Mastering: auto headroom, safety limiter, output gain and ISO 226 loudness compensation<br/>
 • Quick Settings tiles: AudioFX on/off and sound profile<br/>
 • Per-app profiles, and automatic Movie/Game for videos and games<br/>
 • Each headphone remembers its own settings<br/><br/>

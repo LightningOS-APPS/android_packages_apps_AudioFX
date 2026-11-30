@@ -203,6 +203,16 @@ public abstract class EffectSet {
     }
 
     /**
+     * @param headroomAuto  lower the input by the biggest boost so EQ/bass/tone never clip
+     * @param limiter       brick-wall safety limiter at -1 dBFS
+     * @param outputGainDb  -12..12 dB trim before the limiter
+     * @param loudnessComp  ISO 226 compensation per 10-band region (dB), or null
+     */
+    public void setMastering(boolean headroomAuto, boolean limiter, float outputGainDb,
+            float[] loudnessComp) {
+    }
+
+    /**
      * How long should we delay for when releasing the effects? This helps certain effect
      * implementations when the app is reusing a session ID. By default this behavior is disabled.
      */

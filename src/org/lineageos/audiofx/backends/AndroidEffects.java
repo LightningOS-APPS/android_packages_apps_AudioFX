@@ -47,6 +47,21 @@ class AndroidEffects extends EffectSetWithAndroidEq {
     private boolean mDynamicsWanted;
     private boolean mPreEqActive;
 
+    // LightningOS: mastering state (headroom, limiter, output gain, ISO 226 loudness)
+    private boolean mNight;
+    private int mBalance;
+    private boolean mHeadroomAuto = true;
+    private boolean mLimiterOn = true;
+    private float mOutputGainDb;
+    private float[] mLoudnessComp;
+    private float[] mEqLevels = new float[0];
+    private boolean mBassOn;
+    private int mBassStrength;
+
+    // tone shaping per 10-band region (TenBandEq.CUTOFFS_HZ)
+    private static final float[] DIALOGUE_DB = {-3f, -3f, -3f, -1.5f, 1f, 3f, 5f, 4f, 1.5f, 1f};
+    private static final float[] NIGHT_DB = {-6f, -6f, -5f, -3f, 0f, 0f, 0f, 0f, 0f, 0f};
+
     public AndroidEffects(int sessionId, AudioDeviceInfo deviceInfo) {
         super(sessionId, deviceInfo);
     }
@@ -71,7 +86,7 @@ class AndroidEffects extends EffectSetWithAndroidEq {
                     DynamicsProcessing.VARIANT_FAVOR_FREQUENCY_RESOLUTION, 2,
                     true, org.lineageos.audiofx.TenBandEq.BANDS, // pre-eq (10-band mode)
                     true, 1,  // multi-band compressor (one band = leveller)
-                    true, 3,  // post-eq (dialogue)
+                    true, org.lineageos.audiofx.TenBandEq.BANDS, // post-eq (tone + mastering)
                     true)     // limiter
                     .build();
             mDynamics = new DynamicsProcessing(100, mSessionId, config);
@@ -195,6 +210,7 @@ class AndroidEffects extends EffectSetWithAndroidEq {
 
     @Override
     public void enableBassBoost(boolean enable) {
+        mBassOn = enable;
         try {
             if (mBassBoost != null) {
                 mBassBoost.setEnabled(enable);
@@ -206,6 +222,8 @@ class AndroidEffects extends EffectSetWithAndroidEq {
 
     @Override
     public void setBassBoostStrength(short strength) {
+        mBassStrength = strength;
+        applyDynamics();
         setParameterSafe(mBassBoost, BassBoost.PARAM_STRENGTH, strength);
     }
 
@@ -264,6 +282,7 @@ class AndroidEffects extends EffectSetWithAndroidEq {
     @Override
     public void setEqualizerLevelsDecibels(float[] levels) {
         final int bands = org.lineageos.audiofx.TenBandEq.BANDS;
+        mEqLevels = levels == null ? new float[0] : levels.clone();
         if (mDynamics != null && levels != null && levels.length == bands
                 && getNumEqualizerBands() < bands) {
             super.setEqualizerLevelsDecibels(new float[getNumEqualizerBands()]);
@@ -278,7 +297,7 @@ class AndroidEffects extends EffectSetWithAndroidEq {
             } catch (Exception e) {
                 Log.e(TAG, "Unable to set 10-band levels", e);
             }
-            updateDynamicsEnabled();
+            applyDynamics();
             return;
         }
         if (mPreEqActive && mDynamics != null) {
@@ -288,13 +307,17 @@ class AndroidEffects extends EffectSetWithAndroidEq {
                 // ignored
             }
             mPreEqActive = false;
-            updateDynamicsEnabled();
         }
         super.setEqualizerLevelsDecibels(levels);
+        applyDynamics();
     }
 
     @Override
     public void setEqualizerBandLevel(short band, float level) {
+        if (band >= 0 && band < mEqLevels.length) {
+            mEqLevels[band] = level / 100f;
+            applyDynamics();
+        }
         if (mPreEqActive && mDynamics != null && band >= 0
                 && band < org.lineageos.audiofx.TenBandEq.BANDS) {
             try {
@@ -334,51 +357,88 @@ class AndroidEffects extends EffectSetWithAndroidEq {
 
     @Override
     public void setDynamics(boolean leveler, boolean dialogue, boolean night, int balance) {
+        mLeveler = leveler;
+        mDialogue = dialogue;
+        mNight = night;
+        mBalance = Math.max(-100, Math.min(100, balance));
+        applyDynamics();
+    }
+
+    @Override
+    public void setMastering(boolean headroomAuto, boolean limiter, float outputGainDb,
+            float[] loudnessComp) {
+        mHeadroomAuto = headroomAuto;
+        mLimiterOn = limiter;
+        mOutputGainDb = Math.max(-12f, Math.min(12f, outputGainDb));
+        mLoudnessComp = loudnessComp;
+        applyDynamics();
+    }
+
+    /**
+     * One DynamicsProcessing chain for everything:
+     * input gain (auto headroom + balance) -> pre-EQ (10-band mode) -> compressor (leveller /
+     * night) -> post-EQ (dialogue, night, ISO 226 loudness, output gain) -> limiter.
+     */
+    private void applyDynamics() {
         if (mDynamics == null) {
             return;
         }
-        mLeveler = leveler;
-        mDialogue = dialogue;
+        final int bands = org.lineageos.audiofx.TenBandEq.BANDS;
         try {
             // Compressor: leveller is gentle, night mode squeezes harder
-            final boolean compress = leveler || night;
-            DynamicsProcessing.Mbc mbc = new DynamicsProcessing.Mbc(true, compress, 1);
-            mDynamics.setMbcAllChannelsTo(mbc);
+            final boolean compress = mLeveler || mNight;
+            mDynamics.setMbcAllChannelsTo(new DynamicsProcessing.Mbc(true, compress, 1));
             mDynamics.setMbcBandAllChannelsTo(0, new DynamicsProcessing.MbcBand(
                     compress, 20000f,
-                    night ? 5f : 10f,      // attack ms
-                    night ? 300f : 250f,   // release ms
-                    night ? 5f : 3f,       // ratio
-                    night ? -38f : -28f,   // threshold dB
-                    8f,                    // knee width dB
-                    -90f,                  // noise gate threshold dB
-                    1f,                    // expander ratio
-                    0f,                    // pre gain dB
-                    !compress ? 0f : (night ? 10f : 8f))); // make-up gain dB
-            // Limiter so make-up gain never clips
-            mDynamics.setLimiterAllChannelsTo(new DynamicsProcessing.Limiter(
-                    true, compress, 0, 1f, 60f, 10f, -2f, 0f));
+                    mNight ? 5f : 10f,      // attack ms
+                    mNight ? 300f : 250f,   // release ms
+                    mNight ? 5f : 3f,       // ratio
+                    mNight ? -38f : -28f,   // threshold dB
+                    8f,                     // knee width dB
+                    -90f,                   // noise gate threshold dB
+                    1f,                     // expander ratio
+                    0f,                     // pre gain dB
+                    !compress ? 0f : (mNight ? 10f : 8f))); // make-up gain dB
 
-            // Post-EQ: dialogue lifts speech, night mode tames the bass
-            final boolean eqOn = dialogue || night;
-            DynamicsProcessing.Eq eq = new DynamicsProcessing.Eq(true, eqOn, 3);
-            eq.setBand(0, new DynamicsProcessing.EqBand(eqOn, 250f,
-                    (dialogue ? -3f : 0f) + (night ? -6f : 0f)));
-            eq.setBand(1, new DynamicsProcessing.EqBand(eqOn, 4500f, dialogue ? 5f : 0f));
-            eq.setBand(2, new DynamicsProcessing.EqBand(eqOn, 20000f, dialogue ? 1.5f : 0f));
-            mDynamics.setPostEqAllChannelsTo(eq);
+            // Post-EQ: tone shaping + loudness compensation, then output gain on top
+            float toneBoost = 0f;
+            boolean postOn = mOutputGainDb != 0f;
+            final DynamicsProcessing.Eq post = new DynamicsProcessing.Eq(true, true, bands);
+            for (int i = 0; i < bands; i++) {
+                float g = 0f;
+                if (mDialogue) g += DIALOGUE_DB[i];
+                if (mNight) g += NIGHT_DB[i];
+                if (mLoudnessComp != null && i < mLoudnessComp.length) g += mLoudnessComp[i];
+                toneBoost = Math.max(toneBoost, g);
+                if (g != 0f) postOn = true;
+                post.setBand(i, new DynamicsProcessing.EqBand(true,
+                        org.lineageos.audiofx.TenBandEq.CUTOFFS_HZ[i], g + mOutputGainDb));
+            }
+            post.setEnabled(postOn);
+            mDynamics.setPostEqAllChannelsTo(post);
 
-            // Balance: attenuate the opposite side, up to 24 dB
-            final int b = Math.max(-100, Math.min(100, balance));
-            final float att = Math.abs(b) * 0.24f;
-            mDynamics.setInputGainbyChannel(0, b > 0 ? -att : 0f);
-            mDynamics.setInputGainbyChannel(1, b < 0 ? -att : 0f);
+            // Auto headroom: pull the input down by the biggest boost so nothing clips
+            float eqPeak = 0f;
+            for (float l : mEqLevels) eqPeak = Math.max(eqPeak, l);
+            final float bassDb = mBassOn ? mBassStrength / 1000f * 9f : 0f;
+            final float headroom = mHeadroomAuto
+                    ? Math.min(24f, eqPeak + toneBoost + bassDb) : 0f;
 
-            mDynamicsWanted = compress || eqOn || b != 0;
+            // Input gain per channel: headroom + balance (attenuate the opposite side)
+            final float att = Math.abs(mBalance) * 0.24f;
+            mDynamics.setInputGainbyChannel(0, -headroom - (mBalance > 0 ? att : 0f));
+            mDynamics.setInputGainbyChannel(1, -headroom - (mBalance < 0 ? att : 0f));
+
+            // Limiter: brick-wall safety at -1 dBFS, or the gentler one for leveller/night
+            final boolean limit = mLimiterOn || compress || mOutputGainDb > 0f;
+            mDynamics.setLimiterAllChannelsTo(compress
+                    ? new DynamicsProcessing.Limiter(true, limit, 0, 1f, 60f, 10f, -2f, 0f)
+                    : new DynamicsProcessing.Limiter(true, limit, 0, 0.5f, 50f, 20f, -1f, 0f));
+
+            mDynamicsWanted = compress || postOn || mBalance != 0 || headroom > 0f || limit;
             updateDynamicsEnabled();
         } catch (Exception e) {
-            Log.e(TAG, "Unable to set dynamics leveler=" + leveler + " dialogue=" + dialogue
-                    + " night=" + night + " balance=" + balance, e);
+            Log.e(TAG, "Unable to apply dynamics", e);
         }
     }
 

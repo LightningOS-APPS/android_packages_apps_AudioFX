@@ -57,6 +57,10 @@ public class Constants {
     public static final String DEVICE_AUDIOFX_BALANCE = "audiofx.balance";
     public static final String DEVICE_AUDIOFX_NIGHT_ENABLE = "audiofx.night.enable";
     public static final String DEVICE_AUDIOFX_NIGHT_AUTO = "audiofx.night.auto";
+    public static final String DEVICE_AUDIOFX_HEADROOM_AUTO = "audiofx.headroom.auto";
+    public static final String DEVICE_AUDIOFX_LIMITER = "audiofx.limiter.enable";
+    public static final String DEVICE_AUDIOFX_OUTPUT_GAIN = "audiofx.output.gain";
+    public static final String DEVICE_AUDIOFX_LOUDNESS_COMP = "audiofx.loudness.comp";
 
     public static final String DEVICE_AUDIOFX_EQ_PRESET = "audiofx.eq.preset";
     public static final String DEVICE_AUDIOFX_EQ_PRESET_LEVELS = "audiofx.eq.preset.levels";

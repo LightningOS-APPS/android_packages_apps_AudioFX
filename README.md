@@ -23,6 +23,7 @@ This fork of LineageOS AudioFX has a Material 3 Expressive redesign and extra so
 - Spatial audio toggle on devices that support it
 - Left/right balance and night mode (manual, or automatic from 10 pm to 7 am)
 - Mono audio (system setting)
+- Mastering: auto headroom (pre-attenuation by the peak boost), a −1 dBFS safety limiter, output gain, and ISO 226:2003 loudness compensation that follows the media volume
 - Optional 10-band equaliser (31 Hz to 16 kHz) on DynamicsProcessing; presets convert both ways
 - Per-app profiles, plus automatic Movie and Game profiles for video and game audio
 - Each output (speaker, wired, every Bluetooth headset) remembers its own settings

@@ -94,6 +94,32 @@ class SessionManager implements AudioOutputChangeListener.AudioOutputChangedCall
         }
     }
 
+    /**
+     * LightningOS: ISO 226 compensation for the current media volume. Full volume is taken as
+     * an 83 phon reference; every dB the volume is turned down lowers the listening level too.
+     */
+    private float[] loudnessCompensation() {
+        final android.media.AudioManager am =
+                mContext.getSystemService(android.media.AudioManager.class);
+        final int idx = am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC);
+        final int max = Math.max(1, am.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC));
+        float volumeDb;
+        try {
+            volumeDb = am.getStreamVolumeDb(android.media.AudioManager.STREAM_MUSIC, idx,
+                    mCurrentDevice != null ? mCurrentDevice.getType()
+                            : AudioDeviceInfo.TYPE_BUILTIN_SPEAKER);
+        } catch (Exception e) {
+            volumeDb = Float.NEGATIVE_INFINITY;
+        }
+        if (Float.isInfinite(volumeDb) || Float.isNaN(volumeDb)) {
+            // fall back to a 50 dB volume range
+            volumeDb = -50f * (1f - idx / (float) max);
+        }
+        final double phon = Math.max(20, Math.min(83, 83 + volumeDb));
+        return org.lineageos.audiofx.backends.Iso226.compensation(phon, 83,
+                org.lineageos.audiofx.TenBandEq.FREQS_HZ, 12f);
+    }
+
     public void addSession(int stream, String pkg, int contentType) {
         synchronized (mAudioSessionsL) {
             if (pkg != null) {
@@ -290,6 +316,25 @@ class SessionManager implements AudioOutputChangeListener.AudioOutputChangedCall
                 }
             } catch (Exception e) {
                 Log.e(TAG, "Error setting dynamics!", e);
+            }
+
+            // LightningOS: mastering (headroom, limiter, output gain, ISO 226 loudness)
+            try {
+                if ((flags & AudioFxService.DYNAMICS_CHANGED) > 0 && session.hasDynamics()) {
+                    session.setMastering(
+                            prefs.getBoolean(
+                                    org.lineageos.audiofx.Constants.DEVICE_AUDIOFX_HEADROOM_AUTO,
+                                    true),
+                            prefs.getBoolean(
+                                    org.lineageos.audiofx.Constants.DEVICE_AUDIOFX_LIMITER, true),
+                            prefs.getInt(
+                                    org.lineageos.audiofx.Constants.DEVICE_AUDIOFX_OUTPUT_GAIN, 0),
+                            prefs.getBoolean(
+                                    org.lineageos.audiofx.Constants.DEVICE_AUDIOFX_LOUDNESS_COMP,
+                                    false) ? loudnessCompensation() : null);
+                }
+            } catch (Exception e) {
+                Log.e(TAG, "Error setting mastering!", e);
             }
 
             // mic drop

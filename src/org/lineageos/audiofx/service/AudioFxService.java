@@ -128,7 +128,30 @@ public class AudioFxService extends Service
         mSessionManager = new SessionManager(getApplicationContext(), mHandler, mDevicePrefs,
                 mCurrentDevice);
         mOutputListener.addCallback(mDevicePrefs, mSessionManager);
+
+        // LightningOS: loudness compensation follows the media volume
+        mVolumeReceiver = new android.content.BroadcastReceiver() {
+            @Override
+            public void onReceive(android.content.Context c, Intent i) {
+                if (i.getIntExtra("android.media.EXTRA_VOLUME_STREAM_TYPE", -1)
+                        != android.media.AudioManager.STREAM_MUSIC) {
+                    return;
+                }
+                mHandler.removeCallbacks(mVolumeUpdate);
+                mHandler.postDelayed(mVolumeUpdate, 150);
+            }
+        };
+        registerReceiver(mVolumeReceiver,
+                new android.content.IntentFilter("android.media.VOLUME_CHANGED_ACTION"),
+                RECEIVER_EXPORTED);
     }
+
+    private android.content.BroadcastReceiver mVolumeReceiver;
+    private final Runnable mVolumeUpdate = () -> {
+        if (mSessionManager != null) {
+            update(DYNAMICS_CHANGED);
+        }
+    };
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
@@ -183,6 +206,13 @@ public class AudioFxService extends Service
     @Override
     public void onDestroy() {
         if (DEBUG) Log.i(TAG, "Stopping service.");
+        if (mVolumeReceiver != null) {
+            try {
+                unregisterReceiver(mVolumeReceiver);
+            } catch (Exception e) {
+                // ignored
+            }
+        }
 
         mOutputListener.removeCallback(this, mSessionManager, mDevicePrefs);
         if (mSessionManager != null) {
