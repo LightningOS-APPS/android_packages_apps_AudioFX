@@ -13,6 +13,7 @@ import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.TextView;
 import android.view.ViewGroup;
 import android.widget.CompoundButton;
 
@@ -33,6 +34,7 @@ public class ControlsFragment extends AudioFxBaseFragment {
     KnobCommander mKnobCommander;
     KnobContainer mKnobContainer;
     MaterialSwitch mReverbSwitch;
+    TextView mSoundSummary;
 
     private final CompoundButton.OnCheckedChangeListener mReverbListener
             = (buttonView, isChecked) -> mConfig.setReverbEnabled(isChecked);
@@ -54,6 +56,7 @@ public class ControlsFragment extends AudioFxBaseFragment {
     @Override
     public void onResume() {
         super.onResume();
+        refreshSound();
         MasterConfigControl.getInstance(getActivity()).getCallbacks().addDeviceChangedCallback(
                 mKnobContainer);
     }
@@ -80,6 +83,17 @@ public class ControlsFragment extends AudioFxBaseFragment {
         if (mReverbSwitch != null) {
             mReverbSwitch.setChecked(mConfig.getReverbEnabled());
             mReverbSwitch.setEnabled(currentDeviceEnabled);
+        }
+    }
+
+    private void refreshSound() {
+        if (mSoundSummary != null && getActivity() != null) {
+            mSoundSummary.setText(SoundSheet.profileLabel(getActivity(),
+                    SoundSheet.getProfile(mConfig)));
+        }
+        if (mKnobContainer != null && mConfig != null) {
+            // profiles can change bass/virtualiser, so redraw the dials
+            mKnobContainer.onDeviceChanged(mConfig.getCurrentDevice(), false);
         }
     }
 
@@ -113,6 +127,14 @@ public class ControlsFragment extends AudioFxBaseFragment {
 
         mKnobContainer = view.findViewById(R.id.knob_container);
         mReverbSwitch = view.findViewById(R.id.reverb_switch);
+
+        // LightningOS: Sound tile opens profiles / loudness / leveller / dialogue / spatial
+        mSoundSummary = view.findViewById(R.id.sound_tile_summary);
+        final View soundTile = view.findViewById(R.id.sound_tile);
+        if (soundTile != null) {
+            soundTile.setOnClickListener(v -> SoundSheet.show(getActivity(), this::refreshSound));
+        }
+        refreshSound();
 
         updateFragmentBackgroundColors(getCurrentBackgroundColor());
 

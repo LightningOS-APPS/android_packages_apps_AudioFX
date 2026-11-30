@@ -177,6 +177,25 @@ public abstract class EffectSet {
     public void setReverbPreset(short preset) {
     }
 
+    // LightningOS: optional loudness boost
+    public boolean hasLoudnessEnhancer() {
+        return false;
+    }
+
+    /**
+     * @param gainMb target gain in millibels, 0 disables the effect
+     */
+    public void setLoudnessGain(int gainMb) {
+    }
+
+    // LightningOS: optional volume leveller + dialogue enhancer
+    public boolean hasDynamics() {
+        return false;
+    }
+
+    public void setDynamics(boolean leveler, boolean dialogue) {
+    }
+
     /**
      * How long should we delay for when releasing the effects? This helps certain effect
      * implementations when the app is reusing a session ID. By default this behavior is disabled.

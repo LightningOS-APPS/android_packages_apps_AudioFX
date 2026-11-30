@@ -49,6 +49,12 @@ public class Constants {
     public static final String DEVICE_AUDIOFX_VIRTUALIZER_ENABLE = "audiofx.virtualizer.enable";
     public static final String DEVICE_AUDIOFX_VIRTUALIZER_STRENGTH = "audiofx.virtualizer.strength";
 
+    // LightningOS: extra sound effects
+    public static final String DEVICE_AUDIOFX_LOUDNESS_STRENGTH = "audiofx.loudness.strength";
+    public static final String DEVICE_AUDIOFX_LEVELER_ENABLE = "audiofx.leveler.enable";
+    public static final String DEVICE_AUDIOFX_DIALOGUE_ENABLE = "audiofx.dialogue.enable";
+    public static final String DEVICE_AUDIOFX_PROFILE = "audiofx.profile";
+
     public static final String DEVICE_AUDIOFX_EQ_PRESET = "audiofx.eq.preset";
     public static final String DEVICE_AUDIOFX_EQ_PRESET_LEVELS = "audiofx.eq.preset.levels";
 

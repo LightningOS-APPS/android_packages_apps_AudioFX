@@ -1,0 +1,32 @@
+# AudioFX
+
+## LightningOS: Material 3 Expressive
+
+This fork of LineageOS AudioFX has a Material 3 Expressive redesign and extra sound features.
+
+**Look**
+- Dark Material You surfaces throughout
+- Presets sit on a rounded card tinted with each preset's colour
+- Wide, pill-shaped EQ bars spread across the card
+- Reverb, Bass and Virtualiser get their own tiles and cards
+
+**Presets**
+- A chip row under the card jumps straight to any preset
+- It follows your swipes and includes custom presets
+
+**Sound** (tap the Sound tile)
+- Profiles: Music, Movie, Game and Voice. Each sets bass, virtualiser, loudness, leveller and dialogue together
+- Loudness boost (Android's LoudnessEnhancer)
+- Volume leveller and dialogue enhancer (Android's DynamicsProcessing)
+- Spatial audio toggle on devices that support it
+
+**Output**
+- The top bar shows the current output (Speaker, Headphones, Bluetooth) as a pill
+- Tap the pill to switch outputs
+
+**Building**
+- In the ROM tree: `m AudioFX` (platform-signed, as before)
+- For quick UI testing: `./gradlew :app:assembleDebug`. This builds a separate `org.lineageos.audiofx.dev` app. Audio effects may not apply in that build, because it isn't a system app.
+
+A "What's new" screen lists the changes. Open it from the menu in the top bar.
+

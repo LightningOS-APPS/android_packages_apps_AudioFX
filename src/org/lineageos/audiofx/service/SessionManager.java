@@ -226,6 +226,33 @@ class SessionManager implements AudioOutputChangeListener.AudioOutputChangedCall
                 Log.e(TAG, "Error enabling virtualizer!");
             }
 
+            // LightningOS: loudness boost (0-100 -> 0-12 dB)
+            try {
+                if ((flags & AudioFxService.VOLUME_BOOST_CHANGED) > 0
+                        && session.hasLoudnessEnhancer()) {
+                    session.setLoudnessGain(prefs.getInt(
+                            org.lineageos.audiofx.Constants.DEVICE_AUDIOFX_LOUDNESS_STRENGTH, 0)
+                            * 12);
+                }
+            } catch (Exception e) {
+                Log.e(TAG, "Error setting loudness boost!", e);
+            }
+
+            // LightningOS: volume leveller + dialogue enhancer
+            try {
+                if ((flags & AudioFxService.DYNAMICS_CHANGED) > 0 && session.hasDynamics()) {
+                    session.setDynamics(
+                            prefs.getBoolean(
+                                    org.lineageos.audiofx.Constants.DEVICE_AUDIOFX_LEVELER_ENABLE,
+                                    false),
+                            prefs.getBoolean(
+                                    org.lineageos.audiofx.Constants.DEVICE_AUDIOFX_DIALOGUE_ENABLE,
+                                    false));
+                }
+            } catch (Exception e) {
+                Log.e(TAG, "Error setting dynamics!", e);
+            }
+
             // mic drop
             if (!session.commitUpdate()) {
                 Log.e(TAG, "session " + session + " failed to commitUpdate()");

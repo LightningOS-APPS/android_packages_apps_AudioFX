@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: LightningOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Sound sheet -->
+    <string name="sound_title">Sound</string>
+    <string name="sound_profiles">Profile</string>
+    <string name="sound_profile_music">Music</string>
+    <string name="sound_profile_movie">Movie</string>
+    <string name="sound_profile_game">Game</string>
+    <string name="sound_profile_voice">Voice</string>
+    <string name="sound_profile_custom">Custom</string>
+    <string name="sound_loudness">Loudness boost</string>
+    <string name="sound_loudness_summary">Makes quiet audio louder without clipping</string>
+    <string name="sound_percent">%1$d%%</string>
+    <string name="sound_leveler">Volume leveller</string>
+    <string name="sound_leveler_summary">Evens out loud and quiet parts</string>
+    <string name="sound_dialogue">Dialogue enhancer</string>
+    <string name="sound_dialogue_summary">Makes speech clearer in videos and calls</string>
+    <string name="sound_spatial">Spatial audio</string>
+    <string name="sound_spatial_summary">Surround-style sound on supported headphones</string>
+    <string name="sound_spatial_unavailable">Spatial audio can\'t be changed here</string>
+    <string name="sound_unsupported">Some effects aren\'t supported on this device.</string>
+
+    <!-- What's new -->
+    <string name="whats_new">What\'s new</string>
+    <string name="changelog_ok">Got it</string>
+    <string name="changelog_body"><![CDATA[
+<b>Look</b><br/>
+• Material 3 Expressive dark surfaces<br/>
+• Presets live on a rounded, tonal colour card<br/>
+• Wide pill EQ bars spread across the card<br/>
+• Reverb, Bass and Virtualiser on their own tiles<br/><br/>
+<b>Presets</b><br/>
+• Chip row under the card: tap to jump to any preset<br/>
+• Chips follow your swipes and include custom presets<br/><br/>
+<b>Sound</b><br/>
+• Profiles: Music, Movie, Game and Voice<br/>
+• Loudness boost, volume leveller and dialogue enhancer<br/>
+• Spatial audio toggle on supported devices<br/><br/>
+<b>Output</b><br/>
+• Output device pill in the top bar with a quick picker<br/><br/>
+<b>Fixes</b><br/>
+• No crash on devices that hide internal audio APIs
+]]></string>
+</resources>

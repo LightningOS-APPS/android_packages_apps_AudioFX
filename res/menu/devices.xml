@@ -15,4 +15,8 @@
             </group>
         </menu>
     </item>
+    <item
+            android:id="@+id/whats_new"
+            android:title="@string/whats_new"
+            android:showAsAction="never" />
 </menu>

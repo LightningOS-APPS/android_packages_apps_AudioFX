@@ -9,6 +9,8 @@ package org.lineageos.audiofx.backends;
 import android.media.AudioDeviceInfo;
 import android.media.audiofx.AudioEffect;
 import android.media.audiofx.BassBoost;
+import android.media.audiofx.DynamicsProcessing;
+import android.media.audiofx.LoudnessEnhancer;
 import android.media.audiofx.PresetReverb;
 import android.media.audiofx.Virtualizer;
 import android.util.Log;
@@ -35,6 +37,14 @@ class AndroidEffects extends EffectSetWithAndroidEq {
      */
     private PresetReverb mPresetReverb;
 
+    /**
+     * LightningOS: session-specific loudness boost and dynamics (leveller + dialogue)
+     */
+    private LoudnessEnhancer mLoudness;
+    private DynamicsProcessing mDynamics;
+    private boolean mLeveler;
+    private boolean mDialogue;
+
     public AndroidEffects(int sessionId, AudioDeviceInfo deviceInfo) {
         super(sessionId, deviceInfo);
     }
@@ -46,6 +56,28 @@ class AndroidEffects extends EffectSetWithAndroidEq {
         mBassBoost = new BassBoost(100, mSessionId);
         mVirtualizer = new Virtualizer(100, mSessionId);
         mPresetReverb = new PresetReverb(100, mSessionId);
+
+        // optional effects: never fail the whole set if these are missing
+        try {
+            mLoudness = new LoudnessEnhancer(mSessionId);
+        } catch (Exception e) {
+            Log.w(TAG, "LoudnessEnhancer unavailable for session " + mSessionId, e);
+            mLoudness = null;
+        }
+        try {
+            DynamicsProcessing.Config config = new DynamicsProcessing.Config.Builder(
+                    DynamicsProcessing.VARIANT_FAVOR_FREQUENCY_RESOLUTION, 2,
+                    false, 0, // pre-eq
+                    true, 1,  // multi-band compressor (one band = leveller)
+                    true, 3,  // post-eq (dialogue)
+                    true)     // limiter
+                    .build();
+            mDynamics = new DynamicsProcessing(100, mSessionId, config);
+            mDynamics.setEnabled(false);
+        } catch (Exception e) {
+            Log.w(TAG, "DynamicsProcessing unavailable for session " + mSessionId, e);
+            mDynamics = null;
+        }
     }
 
     @Override
@@ -73,9 +105,25 @@ class AndroidEffects extends EffectSetWithAndroidEq {
         } catch (Exception e) {
             // ignored
         }
+        try {
+            if (mLoudness != null) {
+                mLoudness.release();
+            }
+        } catch (Exception e) {
+            // ignored
+        }
+        try {
+            if (mDynamics != null) {
+                mDynamics.release();
+            }
+        } catch (Exception e) {
+            // ignored
+        }
         mBassBoost = null;
         mVirtualizer = null;
         mPresetReverb = null;
+        mLoudness = null;
+        mDynamics = null;
     }
 
     @Override
@@ -110,6 +158,20 @@ class AndroidEffects extends EffectSetWithAndroidEq {
                 }
             } catch (Exception e) {
                 Log.e(TAG, "Unable to disable reverb!", e);
+            }
+            try {
+                if (mLoudness != null) {
+                    mLoudness.setEnabled(false);
+                }
+            } catch (Exception e) {
+                Log.e(TAG, "Unable to disable loudness boost!", e);
+            }
+            try {
+                if (mDynamics != null) {
+                    mDynamics.setEnabled(false);
+                }
+            } catch (Exception e) {
+                Log.e(TAG, "Unable to disable dynamics!", e);
             }
         }
     }
@@ -176,6 +238,68 @@ class AndroidEffects extends EffectSetWithAndroidEq {
     @Override
     public void setReverbPreset(short preset) {
         setParameterSafe(mPresetReverb, PresetReverb.PARAM_PRESET, preset);
+    }
+
+    @Override
+    public boolean hasLoudnessEnhancer() {
+        return mLoudness != null;
+    }
+
+    @Override
+    public void setLoudnessGain(int gainMb) {
+        if (mLoudness == null) {
+            return;
+        }
+        try {
+            mLoudness.setTargetGain(Math.max(0, gainMb));
+            mLoudness.setEnabled(gainMb > 0);
+        } catch (Exception e) {
+            Log.e(TAG, "Unable to set loudness gain " + gainMb, e);
+        }
+    }
+
+    @Override
+    public boolean hasDynamics() {
+        return mDynamics != null;
+    }
+
+    @Override
+    public void setDynamics(boolean leveler, boolean dialogue) {
+        if (mDynamics == null) {
+            return;
+        }
+        mLeveler = leveler;
+        mDialogue = dialogue;
+        try {
+            // Volume leveller: gentle full-range compressor with make-up gain...
+            DynamicsProcessing.Mbc mbc = new DynamicsProcessing.Mbc(true, leveler, 1);
+            mDynamics.setMbcAllChannelsTo(mbc);
+            mDynamics.setMbcBandAllChannelsTo(0, new DynamicsProcessing.MbcBand(
+                    leveler, 20000f,
+                    10f,    // attack ms
+                    250f,   // release ms
+                    3f,     // ratio
+                    -28f,   // threshold dB
+                    8f,     // knee width dB
+                    -90f,   // noise gate threshold dB
+                    1f,     // expander ratio
+                    0f,     // pre gain dB
+                    leveler ? 8f : 0f)); // post (make-up) gain dB
+            // ...and a limiter so the make-up gain never clips
+            mDynamics.setLimiterAllChannelsTo(new DynamicsProcessing.Limiter(
+                    true, leveler, 0, 1f, 60f, 10f, -2f, 0f));
+
+            // Dialogue enhancer: dip the low end, lift the speech range
+            DynamicsProcessing.Eq eq = new DynamicsProcessing.Eq(true, dialogue, 3);
+            eq.setBand(0, new DynamicsProcessing.EqBand(dialogue, 250f, dialogue ? -3f : 0f));
+            eq.setBand(1, new DynamicsProcessing.EqBand(dialogue, 4500f, dialogue ? 5f : 0f));
+            eq.setBand(2, new DynamicsProcessing.EqBand(dialogue, 20000f, dialogue ? 1.5f : 0f));
+            mDynamics.setPostEqAllChannelsTo(eq);
+
+            mDynamics.setEnabled(mGlobalEnabled && (leveler || dialogue));
+        } catch (Exception e) {
+            Log.e(TAG, "Unable to set dynamics leveler=" + leveler + " dialogue=" + dialogue, e);
+        }
     }
 
     @Override

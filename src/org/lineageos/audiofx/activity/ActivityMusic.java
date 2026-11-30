@@ -63,6 +63,7 @@ public class ActivityMusic extends Activity {
                     + "savedInstanceState = [" + savedInstanceState + "]");
         }
         super.onCreate(savedInstanceState);
+        org.lineageos.audiofx.Changelog.maybeShow(this);
         setContentView(R.layout.activity_main);
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main_fragment),

@@ -1,0 +1,266 @@
+/*
+ * SPDX-FileCopyrightText: LightningOS
+ * SPDX-License-Identifier: Apache-2.0
+ */
+package org.lineageos.audiofx.fragment;
+
+import android.app.Activity;
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.media.AudioDeviceInfo;
+import android.media.AudioManager;
+import android.media.Spatializer;
+import android.media.audiofx.AudioEffect;
+import android.view.ContextThemeWrapper;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.widget.HorizontalScrollView;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import com.google.android.material.bottomsheet.BottomSheetDialog;
+import com.google.android.material.chip.Chip;
+import com.google.android.material.chip.ChipGroup;
+import com.google.android.material.materialswitch.MaterialSwitch;
+import com.google.android.material.slider.Slider;
+
+import org.lineageos.audiofx.Constants;
+import org.lineageos.audiofx.R;
+import org.lineageos.audiofx.activity.MasterConfigControl;
+import org.lineageos.audiofx.service.AudioFxService;
+
+import java.util.UUID;
+
+/**
+ * LightningOS: "Sound" bottom sheet with Dolby-style profiles, loudness boost,
+ * volume leveller, dialogue enhancer and spatial audio.
+ */
+public final class SoundSheet {
+
+    public static final String PROFILE_CUSTOM = "custom";
+    public static final String PROFILE_MUSIC = "music";
+    public static final String PROFILE_MOVIE = "movie";
+    public static final String PROFILE_GAME = "game";
+    public static final String PROFILE_VOICE = "voice";
+
+    private static final String[] PROFILES = {
+            PROFILE_MUSIC, PROFILE_MOVIE, PROFILE_GAME, PROFILE_VOICE, PROFILE_CUSTOM
+    };
+
+    // bass %, virtualiser %, loudness %, leveller, dialogue
+    private static int[] profileValues(String profile) {
+        switch (profile) {
+            case PROFILE_MUSIC:
+                return new int[]{40, 30, 15, 0, 0};
+            case PROFILE_MOVIE:
+                return new int[]{50, 60, 30, 1, 1};
+            case PROFILE_GAME:
+                return new int[]{35, 70, 20, 0, 0};
+            case PROFILE_VOICE:
+                return new int[]{0, 0, 40, 1, 1};
+            default:
+                return null;
+        }
+    }
+
+    private SoundSheet() {
+    }
+
+    public static String getProfile(MasterConfigControl config) {
+        return config.getPrefs().getString(Constants.DEVICE_AUDIOFX_PROFILE, PROFILE_CUSTOM);
+    }
+
+    public static String profileLabel(Context c, String profile) {
+        switch (profile) {
+            case PROFILE_MUSIC:
+                return c.getString(R.string.sound_profile_music);
+            case PROFILE_MOVIE:
+                return c.getString(R.string.sound_profile_movie);
+            case PROFILE_GAME:
+                return c.getString(R.string.sound_profile_game);
+            case PROFILE_VOICE:
+                return c.getString(R.string.sound_profile_voice);
+            default:
+                return c.getString(R.string.sound_profile_custom);
+        }
+    }
+
+    private static boolean isEffectAvailable(UUID type) {
+        try {
+            for (AudioEffect.Descriptor d : AudioEffect.queryEffects()) {
+                if (type.equals(d.type)) {
+                    return true;
+                }
+            }
+        } catch (Throwable t) {
+            // fall through
+        }
+        return false;
+    }
+
+    private static boolean isSpeaker(MasterConfigControl config) {
+        AudioDeviceInfo d = config.getCurrentDevice();
+        return d != null && d.getType() == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER;
+    }
+
+    /** Writes a whole profile to the current device's prefs and pushes it to the service. */
+    public static void applyProfile(MasterConfigControl config, String profile) {
+        final SharedPreferences.Editor e = config.getPrefs().edit();
+        e.putString(Constants.DEVICE_AUDIOFX_PROFILE, profile);
+        final int[] v = profileValues(profile);
+        if (v != null) {
+            // AudioFX keeps bass/virtualiser off on the built-in speaker, so respect that
+            if (!isSpeaker(config)) {
+                e.putBoolean(Constants.DEVICE_AUDIOFX_BASS_ENABLE, v[0] > 0);
+                e.putString(Constants.DEVICE_AUDIOFX_BASS_STRENGTH, String.valueOf(v[0] * 10));
+                e.putBoolean(Constants.DEVICE_AUDIOFX_VIRTUALIZER_ENABLE, v[1] > 0);
+                e.putString(Constants.DEVICE_AUDIOFX_VIRTUALIZER_STRENGTH,
+                        String.valueOf(v[1] * 10));
+            }
+            e.putInt(Constants.DEVICE_AUDIOFX_LOUDNESS_STRENGTH, v[2]);
+            e.putBoolean(Constants.DEVICE_AUDIOFX_LEVELER_ENABLE, v[3] == 1);
+            e.putBoolean(Constants.DEVICE_AUDIOFX_DIALOGUE_ENABLE, v[4] == 1);
+        }
+        e.apply();
+        config.updateService(AudioFxService.BASS_BOOST_CHANGED
+                | AudioFxService.VIRTUALIZER_CHANGED
+                | AudioFxService.VOLUME_BOOST_CHANGED
+                | AudioFxService.DYNAMICS_CHANGED);
+    }
+
+    private static void markCustom(MasterConfigControl config) {
+        config.getPrefs().edit()
+                .putString(Constants.DEVICE_AUDIOFX_PROFILE, PROFILE_CUSTOM).apply();
+    }
+
+    public static void show(Activity activity, Runnable onChanged) {
+        if (activity == null || activity.isFinishing()) {
+            return;
+        }
+        final Context ctx = new ContextThemeWrapper(activity,
+                com.google.android.material.R.style.Theme_Material3_DynamicColors_Dark);
+        final MasterConfigControl config = MasterConfigControl.getInstance(activity);
+        final BottomSheetDialog dialog = new BottomSheetDialog(ctx);
+        final View root = LayoutInflater.from(ctx).inflate(R.layout.sound_sheet, null);
+        dialog.setContentView(root);
+
+        final ChipGroup chips = root.findViewById(R.id.sound_profiles);
+        final Slider loudness = root.findViewById(R.id.loudness_slider);
+        final TextView loudnessValue = root.findViewById(R.id.loudness_value);
+        final MaterialSwitch leveler = root.findViewById(R.id.leveler_switch);
+        final MaterialSwitch dialogue = root.findViewById(R.id.dialogue_switch);
+        final MaterialSwitch spatial = root.findViewById(R.id.spatial_switch);
+        final View spatialSummary = root.findViewById(R.id.spatial_summary);
+
+        final boolean hasLoudness = isEffectAvailable(AudioEffect.EFFECT_TYPE_LOUDNESS_ENHANCER);
+        final boolean hasDynamics =
+                isEffectAvailable(AudioEffect.EFFECT_TYPE_DYNAMICS_PROCESSING);
+
+        // guards listener feedback while we refresh the controls
+        final boolean[] binding = {false};
+
+        final Runnable bind = () -> {
+            binding[0] = true;
+            final SharedPreferences p = config.getPrefs();
+            final String current = getProfile(config);
+            for (int i = 0; i < chips.getChildCount(); i++) {
+                Chip c = (Chip) chips.getChildAt(i);
+                c.setChecked(current.equals(c.getTag()));
+            }
+            final int loud = Math.max(0, Math.min(100,
+                    p.getInt(Constants.DEVICE_AUDIOFX_LOUDNESS_STRENGTH, 0)));
+            loudness.setValue(Math.round(loud / 5f) * 5f);
+            loudnessValue.setText(activity.getString(R.string.sound_percent, loud));
+            leveler.setChecked(p.getBoolean(Constants.DEVICE_AUDIOFX_LEVELER_ENABLE, false));
+            dialogue.setChecked(p.getBoolean(Constants.DEVICE_AUDIOFX_DIALOGUE_ENABLE, false));
+            binding[0] = false;
+        };
+
+        for (String profile : PROFILES) {
+            Chip c = new Chip(chips.getContext());
+            c.setId(View.generateViewId());
+            c.setTag(profile);
+            c.setText(profileLabel(activity, profile));
+            c.setCheckable(true);
+            c.setCheckedIconVisible(false);
+            c.setOnClickListener(v -> {
+                if (binding[0]) return;
+                applyProfile(config, profile);
+                bind.run();
+                if (onChanged != null) onChanged.run();
+            });
+            chips.addView(c);
+        }
+
+        loudness.setEnabled(hasLoudness);
+        loudness.addOnChangeListener((s, value, fromUser) -> {
+            loudnessValue.setText(activity.getString(R.string.sound_percent, (int) value));
+            if (!fromUser || binding[0]) return;
+            config.getPrefs().edit()
+                    .putInt(Constants.DEVICE_AUDIOFX_LOUDNESS_STRENGTH, (int) value).apply();
+            markCustom(config);
+            config.updateService(AudioFxService.VOLUME_BOOST_CHANGED);
+            bind.run();
+            if (onChanged != null) onChanged.run();
+        });
+
+        leveler.setEnabled(hasDynamics);
+        dialogue.setEnabled(hasDynamics);
+        final android.widget.CompoundButton.OnCheckedChangeListener dyn = (b, on) -> {
+            if (binding[0]) return;
+            config.getPrefs().edit()
+                    .putBoolean(b == leveler ? Constants.DEVICE_AUDIOFX_LEVELER_ENABLE
+                            : Constants.DEVICE_AUDIOFX_DIALOGUE_ENABLE, on).apply();
+            markCustom(config);
+            config.updateService(AudioFxService.DYNAMICS_CHANGED);
+            bind.run();
+            if (onChanged != null) onChanged.run();
+        };
+        leveler.setOnCheckedChangeListener(dyn);
+        dialogue.setOnCheckedChangeListener(dyn);
+
+        // Spatial audio: system-wide, only shown when the device supports it
+        Spatializer sp = null;
+        try {
+            sp = activity.getSystemService(AudioManager.class).getSpatializer();
+        } catch (Throwable t) {
+            // ignored
+        }
+        final Spatializer spatializer = sp;
+        final boolean spatialSupported = spatializer != null
+                && spatializer.getImmersiveAudioLevel()
+                != Spatializer.SPATIALIZER_IMMERSIVE_LEVEL_NONE;
+        spatial.setVisibility(spatialSupported ? View.VISIBLE : View.GONE);
+        spatialSummary.setVisibility(spatialSupported ? View.VISIBLE : View.GONE);
+        if (spatialSupported) {
+            spatial.setChecked(spatializer.isEnabled());
+            spatial.setOnCheckedChangeListener((b, on) -> {
+                try {
+                    spatializer.setEnabled(on);
+                } catch (Throwable t) {
+                    b.setOnCheckedChangeListener(null);
+                    b.setChecked(!on);
+                    Toast.makeText(activity, R.string.sound_spatial_unavailable,
+                            Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+
+        if (!hasLoudness || !hasDynamics) {
+            root.findViewById(R.id.sound_unsupported).setVisibility(View.VISIBLE);
+        }
+
+        bind.run();
+        dialog.setOnShowListener(d -> {
+            final String current = getProfile(config);
+            for (int i = 0; i < chips.getChildCount(); i++) {
+                final View c = chips.getChildAt(i);
+                if (current.equals(c.getTag())) {
+                    ((HorizontalScrollView) chips.getParent()).smoothScrollTo(
+                            Math.max(0, c.getLeft() - c.getWidth()), 0);
+                }
+            }
+        });
+        dialog.show();
+    }
+}

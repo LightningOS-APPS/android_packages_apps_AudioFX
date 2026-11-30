@@ -373,6 +373,10 @@ public class AudioFxFragment extends Fragment implements StateCallbacks.DeviceCh
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
+        if (item.getItemId() == R.id.whats_new) {
+            org.lineageos.audiofx.Changelog.show(getActivity());
+            return true;
+        }
         AudioDeviceInfo device = mMenuItems.get(item);
 
         if (device != null) {

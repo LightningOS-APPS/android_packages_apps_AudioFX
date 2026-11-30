@@ -96,7 +96,8 @@ public class KnobCommander {
     public void setBassStrength(int value) {
         // set parameter and state
         mConfig.getPrefs().edit().putString(Constants.DEVICE_AUDIOFX_BASS_STRENGTH,
-                String.valueOf(value * 10)).apply();
+                String.valueOf(value * 10))
+                .putString(Constants.DEVICE_AUDIOFX_PROFILE, "custom").apply();
         mConfig.updateService(AudioFxService.BASS_BOOST_CHANGED);
     }
 
@@ -109,7 +110,8 @@ public class KnobCommander {
     public void setVirtualiserStrength(int value) {
         // set parameter and state
         mConfig.getPrefs().edit().putString(Constants.DEVICE_AUDIOFX_VIRTUALIZER_STRENGTH,
-                String.valueOf(value * 10)).apply();
+                String.valueOf(value * 10))
+                .putString(Constants.DEVICE_AUDIOFX_PROFILE, "custom").apply();
         mConfig.updateService(AudioFxService.VIRTUALIZER_CHANGED);
     }
 
