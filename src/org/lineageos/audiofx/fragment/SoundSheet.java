@@ -184,6 +184,23 @@ public final class SoundSheet {
             }
         });
 
+        // 10-band equaliser (runs on DynamicsProcessing; converts saved levels both ways)
+        final MaterialSwitch tenBand = root.findViewById(R.id.ten_band_switch);
+        final boolean tenSupported = hasDynamics
+                && org.lineageos.audiofx.TenBandEq.isSupported(activity);
+        root.findViewById(R.id.ten_band_tile).setVisibility(
+                tenSupported ? View.VISIBLE : View.GONE);
+        tenBand.setChecked(org.lineageos.audiofx.TenBandEq.isEnabled(activity));
+        tenBand.setOnCheckedChangeListener((b, on) -> {
+            org.lineageos.audiofx.TenBandEq.setEnabled(activity, on);
+            config.getEqualizerManager().applyDefaults();
+            config.updateService(AudioFxService.ALL_CHANGED);
+            org.lineageos.audiofx.widget.EqWidget.updateAll(activity);
+            dialog.dismiss();
+            // rebuild the screen with the new number of bars
+            activity.recreate();
+        });
+
         root.findViewById(R.id.app_profiles_button).setOnClickListener(
                 v -> AppProfilesDialog.show(activity));
 

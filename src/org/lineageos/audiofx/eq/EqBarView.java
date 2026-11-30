@@ -100,6 +100,11 @@ public class EqBarView extends FrameLayout implements StateCallbacks.EqUpdatedCa
         return mIndex;
     }
 
+    /** LightningOS: bar width follows the band count. */
+    public void setNormalWidth(float width) {
+        mNormalWidth = width;
+    }
+
     public boolean isUserInteracting() {
         return mUserInteracting;
     }

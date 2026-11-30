@@ -83,6 +83,7 @@ public class EqContainerView extends FrameLayout
     private int mPaddingTop;
     private int mPaddingBottom;
     private int mBarWidth;
+    private int mBaseBarWidth;
     private int mBarSeparation;
     private int mBarBottomGrabSpacePadding;
 
@@ -135,7 +136,7 @@ public class EqContainerView extends FrameLayout
 
         final Resources r = getResources();
 
-        mBarWidth = r.getDimensionPixelSize(R.dimen.eq_bar_width);
+        mBarWidth = mBaseBarWidth = r.getDimensionPixelSize(R.dimen.eq_bar_width);
         mBarSeparation = r.getDimensionPixelSize(R.dimen.separator_width);
 
         mBarBottomGrabSpacePadding = r.getDimensionPixelSize(R.dimen.eq_bar_bottom_grab_space);
@@ -272,6 +273,7 @@ public class EqContainerView extends FrameLayout
                 });
                 bar.setClipToOutline(true);
 
+                bar.setNormalWidth(mBarWidth);
                 addView(bar, getFrameParams(i));
                 bar.setParentHeight(mHeight, getTop());
 
@@ -338,6 +340,10 @@ public class EqContainerView extends FrameLayout
             final int n = mEqManager.getNumBands();
             final int minGap = Math.round(8 * getResources().getDisplayMetrics().density);
             final int usable = Math.round(w * 0.86f);
+            // narrower bars when there are many bands (10-band mode)
+            mBarWidth = Math.min(mBaseBarWidth,
+                    Math.max(Math.round(10 * getResources().getDisplayMetrics().density),
+                            (usable - (n - 1) * minGap) / n));
             mBarSeparation = Math.max(minGap, (usable - n * mBarWidth) / (n - 1));
         }
         generateAndAddBars();
@@ -457,7 +463,7 @@ public class EqContainerView extends FrameLayout
     }
 
     private FrameLayout.LayoutParams getFrameParams(int index) {
-        int width = getResources().getDimensionPixelSize(R.dimen.eq_bar_width);
+        int width = mBarWidth;
         int height = Math.round((1 - mEqManager.projectY(mEqManager.getLevel(index))) * mHeight);
         FrameLayout.LayoutParams ll = new FrameLayout.LayoutParams(width, height);
         ll.gravity = Gravity.TOP;

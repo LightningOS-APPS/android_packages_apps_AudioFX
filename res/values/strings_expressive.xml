@@ -58,6 +58,9 @@
     <string name="eq_widget_label">AudioFX equaliser</string>
     <string name="eq_widget_description">Tap the top or bottom of a bar to raise or lower that band</string>
 
+    <string name="ten_band">10-band equaliser</string>
+    <string name="ten_band_summary">Finer control from 31 Hz to 16 kHz. Your presets are converted, and switching back restores them.</string>
+
     <!-- Quick Settings -->
     <string name="qs_audiofx">AudioFX</string>
     <string name="qs_sound_profile">Sound profile</string>
@@ -80,6 +83,7 @@
 • Loudness boost, volume leveller and dialogue enhancer<br/>
 • Spatial audio toggle on supported devices<br/>
 • Left/right balance and night mode (manual or automatic)<br/>
+• Optional 10-band equaliser<br/>
 • Quick Settings tiles: AudioFX on/off and sound profile<br/>
 • Per-app profiles, and automatic Movie/Game for videos and games<br/>
 • Each headphone remembers its own settings<br/><br/>

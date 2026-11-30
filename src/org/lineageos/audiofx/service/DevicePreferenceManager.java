@@ -65,6 +65,7 @@ public class DevicePreferenceManager
     public boolean initDefaults() {
         try {
             saveAndApplyDefaults(false);
+            org.lineageos.audiofx.TenBandEq.reapplyIfNeeded(mContext);
         } catch (Exception e) {
             SharedPreferences prefs = Constants.getGlobalPrefs(mContext);
             prefs.edit().clear().apply();

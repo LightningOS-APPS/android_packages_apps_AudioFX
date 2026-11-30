@@ -44,6 +44,8 @@ class AndroidEffects extends EffectSetWithAndroidEq {
     private DynamicsProcessing mDynamics;
     private boolean mLeveler;
     private boolean mDialogue;
+    private boolean mDynamicsWanted;
+    private boolean mPreEqActive;
 
     public AndroidEffects(int sessionId, AudioDeviceInfo deviceInfo) {
         super(sessionId, deviceInfo);
@@ -67,7 +69,7 @@ class AndroidEffects extends EffectSetWithAndroidEq {
         try {
             DynamicsProcessing.Config config = new DynamicsProcessing.Config.Builder(
                     DynamicsProcessing.VARIANT_FAVOR_FREQUENCY_RESOLUTION, 2,
-                    false, 0, // pre-eq
+                    true, org.lineageos.audiofx.TenBandEq.BANDS, // pre-eq (10-band mode)
                     true, 1,  // multi-band compressor (one band = leveller)
                     true, 3,  // post-eq (dialogue)
                     true)     // limiter
@@ -240,6 +242,73 @@ class AndroidEffects extends EffectSetWithAndroidEq {
         setParameterSafe(mPresetReverb, PresetReverb.PARAM_PRESET, preset);
     }
 
+    private void updateDynamicsEnabled() {
+        if (mDynamics == null) {
+            return;
+        }
+        try {
+            mDynamics.setEnabled(mGlobalEnabled && (mDynamicsWanted || mPreEqActive));
+        } catch (Exception e) {
+            Log.e(TAG, "Unable to update dynamics state", e);
+        }
+    }
+
+    private static float clampDb(float db) {
+        return Math.max(-24f, Math.min(24f, db));
+    }
+
+    /**
+     * LightningOS: 10 levels on a phone with fewer native bands means 10-band mode, which runs
+     * on DynamicsProcessing's pre-EQ while the native equaliser stays flat.
+     */
+    @Override
+    public void setEqualizerLevelsDecibels(float[] levels) {
+        final int bands = org.lineageos.audiofx.TenBandEq.BANDS;
+        if (mDynamics != null && levels != null && levels.length == bands
+                && getNumEqualizerBands() < bands) {
+            super.setEqualizerLevelsDecibels(new float[getNumEqualizerBands()]);
+            try {
+                DynamicsProcessing.Eq eq = new DynamicsProcessing.Eq(true, true, bands);
+                for (int i = 0; i < bands; i++) {
+                    eq.setBand(i, new DynamicsProcessing.EqBand(true,
+                            org.lineageos.audiofx.TenBandEq.CUTOFFS_HZ[i], clampDb(levels[i])));
+                }
+                mDynamics.setPreEqAllChannelsTo(eq);
+                mPreEqActive = true;
+            } catch (Exception e) {
+                Log.e(TAG, "Unable to set 10-band levels", e);
+            }
+            updateDynamicsEnabled();
+            return;
+        }
+        if (mPreEqActive && mDynamics != null) {
+            try {
+                mDynamics.setPreEqAllChannelsTo(new DynamicsProcessing.Eq(true, false, bands));
+            } catch (Exception e) {
+                // ignored
+            }
+            mPreEqActive = false;
+            updateDynamicsEnabled();
+        }
+        super.setEqualizerLevelsDecibels(levels);
+    }
+
+    @Override
+    public void setEqualizerBandLevel(short band, float level) {
+        if (mPreEqActive && mDynamics != null && band >= 0
+                && band < org.lineageos.audiofx.TenBandEq.BANDS) {
+            try {
+                // level arrives in millibels
+                mDynamics.setPreEqBandAllChannelsTo(band, new DynamicsProcessing.EqBand(true,
+                        org.lineageos.audiofx.TenBandEq.CUTOFFS_HZ[band], clampDb(level / 100f)));
+            } catch (Exception e) {
+                Log.e(TAG, "Unable to set 10-band level for band " + band, e);
+            }
+            return;
+        }
+        super.setEqualizerBandLevel(band, level);
+    }
+
     @Override
     public boolean hasLoudnessEnhancer() {
         return mLoudness != null;
@@ -305,7 +374,8 @@ class AndroidEffects extends EffectSetWithAndroidEq {
             mDynamics.setInputGainbyChannel(0, b > 0 ? -att : 0f);
             mDynamics.setInputGainbyChannel(1, b < 0 ? -att : 0f);
 
-            mDynamics.setEnabled(mGlobalEnabled && (compress || eqOn || b != 0));
+            mDynamicsWanted = compress || eqOn || b != 0;
+            updateDynamicsEnabled();
         } catch (Exception e) {
             Log.e(TAG, "Unable to set dynamics leveler=" + leveler + " dialogue=" + dialogue
                     + " night=" + night + " balance=" + balance, e);
