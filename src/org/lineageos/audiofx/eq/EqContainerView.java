@@ -331,6 +331,13 @@ public class EqContainerView extends FrameLayout
         super.onSizeChanged(w, h, oldw, oldh);
         mWidth = w;
         mHeight = h - mPaddingTop - mPaddingBottom;
+        // LightningOS: spread bars across the card so they're easy to grab
+        if (mEqManager != null && mEqManager.getNumBands() > 1) {
+            final int n = mEqManager.getNumBands();
+            final int minGap = Math.round(8 * getResources().getDisplayMetrics().density);
+            final int usable = Math.round(w * 0.86f);
+            mBarSeparation = Math.max(minGap, (usable - n * mBarWidth) / (n - 1));
+        }
         generateAndAddBars();
     }
 
