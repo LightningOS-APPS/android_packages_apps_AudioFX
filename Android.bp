@@ -11,6 +11,8 @@ android_app {
     resource_dirs: ["res"],
 
     static_libs: [
+        "androidx.annotation_annotation",
+        "androidx.appcompat_appcompat",
         "androidx.core_core",
         "androidx.localbroadcastmanager_localbroadcastmanager",
         "androidx.viewpager_viewpager",
