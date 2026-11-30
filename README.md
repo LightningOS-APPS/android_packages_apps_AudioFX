@@ -18,6 +18,7 @@ This fork of LineageOS AudioFX has a Material 3 Expressive redesign and extra so
 
 **Sound** (tap the Sound tile)
 - Profiles: Music, Movie, Game and Voice. Each sets bass, virtualiser, loudness, leveller and dialogue together
+- Personal sound: a hearing test (pulsed tones at 250 Hz to 8 kHz) compared with the ISO 226 threshold of hearing, turned into a "Personal sound" EQ preset with the half-gain rule
 - Loudness boost (Android's LoudnessEnhancer)
 - Volume leveller and dialogue enhancer (Android's DynamicsProcessing)
 - Spatial audio toggle on devices that support it

@@ -91,6 +91,22 @@
     <string name="restore_done">Settings restored</string>
     <string name="backup_wrong_file">That isn\'t an AudioFX settings backup</string>
 
+    <!-- Personal sound -->
+    <string name="ht_entry">Personal sound (hearing test)</string>
+    <string name="ht_title">Personal sound</string>
+    <string name="ht_intro">A short hearing test tunes the equaliser to your ears.\n\nPut on the headphones you use most, find a quiet place, and set the volume to about half. You\'ll hear six soft beeping tones that slowly get louder. Tap the button as soon as you hear each one.</string>
+    <string name="ht_start">Start</string>
+    <string name="ht_listen">Listen…</string>
+    <string name="ht_listen_body">Tap as soon as you hear the beeps.</string>
+    <string name="ht_step">Tone %1$d of %2$d · %3$s</string>
+    <string name="ht_hear">I hear it</string>
+    <string name="ht_cant_hear">I can\'t hear anything</string>
+    <string name="ht_done">Your personal sound</string>
+    <string name="ht_done_body">Saved as the “Personal sound” preset and switched on. It lifts the frequencies you heard less clearly. Hold the compare tile to hear the difference.</string>
+    <string name="ht_finish">Done</string>
+    <string name="ht_again">Test again</string>
+    <string name="ht_preset_name">Personal sound</string>
+
     <!-- Quick Settings -->
     <string name="qs_audiofx">AudioFX</string>
     <string name="qs_sound_profile">Sound profile</string>
@@ -112,6 +128,7 @@
 • Hold to compare: hear the sound without effects<br/><br/>
 <b>Sound</b><br/>
 • Profiles: Music, Movie, Game and Voice<br/>
+• Personal sound: a hearing test that tunes the equaliser to your ears<br/>
 • Loudness boost, volume leveller and dialogue enhancer<br/>
 • Spatial audio toggle on supported devices<br/>
 • Left/right balance and night mode (manual or automatic)<br/>

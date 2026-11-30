@@ -253,6 +253,12 @@ public final class SoundSheet {
             activity.recreate();
         });
 
+        root.findViewById(R.id.personal_sound_button).setOnClickListener(v -> {
+            dialog.dismiss();
+            activity.startActivity(new android.content.Intent(activity,
+                    org.lineageos.audiofx.hearing.HearingTestActivity.class));
+        });
+
         root.findViewById(R.id.app_profiles_button).setOnClickListener(
                 v -> AppProfilesDialog.show(activity));
 

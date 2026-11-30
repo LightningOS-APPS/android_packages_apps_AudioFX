@@ -57,6 +57,14 @@
                 app:singleSelection="true" />
         </HorizontalScrollView>
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/personal_sound_button"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/ht_entry" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

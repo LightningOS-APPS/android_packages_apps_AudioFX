@@ -22,7 +22,7 @@
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="match_parent"
-        android:layout_weight="1"
+        android:layout_weight="1.3"
         android:background="@drawable/expressive_tile"
         android:gravity="center_vertical"
         android:orientation="horizontal"
@@ -36,6 +36,7 @@
             android:ellipsize="end"
             android:fontFamily="sans-serif-medium"
             android:maxLines="1"
+            android:layout_marginEnd="6dp"
             android:text="@string/reverb"
             android:textColor="@color/lfx_on_surface"
             android:textSize="15sp" />

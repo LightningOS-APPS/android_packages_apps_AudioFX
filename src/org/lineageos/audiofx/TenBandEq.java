@@ -72,7 +72,7 @@ public final class TenBandEq {
     }
 
     /** Interpolate levels on a log-frequency axis; ends are held flat. */
-    static float[] interp(float[] srcHz, float[] src, float[] dstHz) {
+    public static float[] interp(float[] srcHz, float[] src, float[] dstHz) {
         final float[] out = new float[dstHz.length];
         for (int i = 0; i < dstHz.length; i++) {
             final double f = Math.log(dstHz[i]);

@@ -84,6 +84,13 @@
 
         <service android:name=".service.AudioFxService"/>
 
+        <!-- LightningOS: personal sound hearing test -->
+        <activity
+            android:name=".hearing.HearingTestActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:theme="@style/HearingTheme" />
+
         <!-- LightningOS: floating equaliser opened from the EQ widget -->
         <activity
             android:name=".quickeq.QuickEqActivity"
