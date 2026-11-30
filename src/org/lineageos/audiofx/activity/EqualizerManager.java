@@ -121,19 +121,32 @@ public class EqualizerManager {
             mPredefinedPresets =
                     presetNames.length + 1; // we consider first EQ to be part of predefined
             for (int i = 0; i < numPresets; i++) {
-                mEqPresets.add(
-                        new Preset.StaticPreset(presetNames[i], getPersistedPresetLevels(i)));
+                mEqPresets.add(new Preset.StaticPreset(presetNames[i],
+                        org.lineageos.audiofx.TenBandEq.fit(mContext,
+                                getPersistedPresetLevels(i), mNumBands)));
             }
         } else {
             mPredefinedPresets = 1; // custom is predefined
         }
         // add custom preset
         mEqPresets.add(new Preset.PermCustomPreset(mContext.getString(R.string.custom),
-                getPersistedCustomLevels()));
+                org.lineageos.audiofx.TenBandEq.fit(mContext, getPersistedCustomLevels(),
+                        mNumBands)));
         mEQCustomPresetPosition = mEqPresets.size() - 1;
 
-        // restore custom prefs
-        mEqPresets.addAll(Constants.getCustomPresets(mContext));
+        // restore custom prefs (LightningOS: repair any saved with another band count)
+        for (Preset p : Constants.getCustomPresets(mContext)) {
+            if (p == null) continue;
+            if (p.getLevels().length != mNumBands && p instanceof Preset.CustomPreset) {
+                final Preset.CustomPreset fixed = Preset.CustomPreset.fromString(p.getName() + "|"
+                        + EqUtils.floatLevelsToString(org.lineageos.audiofx.TenBandEq.fit(
+                                mContext, p.getLevels(), mNumBands))
+                        + "|" + ((Preset.CustomPreset) p).isLocked());
+                mEqPresets.add(fixed != null ? fixed : p);
+            } else {
+                mEqPresets.add(p);
+            }
+        }
 
         // setup default preset for speaker
         mCurrentPreset = Integer.parseInt(getPref(Constants.DEVICE_AUDIOFX_EQ_PRESET, "0"));

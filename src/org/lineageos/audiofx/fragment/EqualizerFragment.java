@@ -389,7 +389,9 @@ public class EqualizerFragment extends AudioFxBaseFragment
                 animateBackgroundColorTo(colorTo, listener, null);
 
             }
-            mSelectedPositionBands[band] = dB;
+            if (mSelectedPositionBands != null && band < mSelectedPositionBands.length) {
+                mSelectedPositionBands[band] = dB;
+            }
         }
     }
 
@@ -464,7 +466,8 @@ public class EqualizerFragment extends AudioFxBaseFragment
             public void onAnimationUpdate(ValueAnimator animator) {
                 super.onAnimationUpdate(animator);
 
-                final int N = mEqManager.getNumBands();
+                final int N = Math.min(mEqManager.getNumBands(),
+                        Math.min(targetBandLevels.length, mSelectedPositionBands.length));
                 for (int i = 0; i < N; i++) { // animate bands
                     float delta = targetBandLevels[i] - mSelectedPositionBands[i];
                     float newBandLevel = mSelectedPositionBands[i]
@@ -568,7 +571,8 @@ public class EqualizerFragment extends AudioFxBaseFragment
                     // get current bands
                     float[] finalPresetLevels = mEqManager.getPresetLevels(toPos);
 
-                    final int N = mEqManager.getNumBands();
+                    final int N = Math.min(mEqManager.getNumBands(),
+                            Math.min(finalPresetLevels.length, mSelectedPositionBands.length));
                     for (int i = 0; i < N; i++) { // animate bands
                         float delta = finalPresetLevels[i] - mSelectedPositionBands[i];
                         float newBandLevel = mSelectedPositionBands[i] + (delta * positionOffset);

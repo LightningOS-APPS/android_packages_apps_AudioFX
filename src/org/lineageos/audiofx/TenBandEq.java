@@ -151,6 +151,38 @@ public final class TenBandEq {
         }
     }
 
+    /**
+     * Makes a level array match the current band count, converting on a log-frequency curve
+     * if it was saved with another layout (e.g. 5 bands while 10-band mode is on).
+     */
+    public static float[] fit(Context c, float[] levels, int bands) {
+        if (levels == null) return new float[bands];
+        if (levels.length == bands) return levels;
+        final SharedPreferences g = global(c);
+        final float[] dstHz = freqsHzFromMilliHz(g.getString(Constants.EQUALIZER_CENTER_FREQS,
+                tenFreqsMilliHz()));
+        if (dstHz.length != bands) return java.util.Arrays.copyOf(levels, bands);
+        float[] srcHz = null;
+        if (levels.length == BANDS) {
+            srcHz = FREQS_HZ;
+        } else {
+            final String nativeFreqs = g.getString(NATIVE_FREQS, null);
+            if (nativeFreqs != null) {
+                final float[] n = freqsHzFromMilliHz(nativeFreqs);
+                if (n.length == levels.length) srcHz = n;
+            }
+        }
+        if (srcHz == null) {
+            // unknown layout: spread it evenly between 60 Hz and 14 kHz
+            srcHz = new float[levels.length];
+            for (int i = 0; i < levels.length; i++) {
+                srcHz[i] = (float) (60 * Math.pow(14000 / 60.0,
+                        levels.length == 1 ? 0 : i / (double) (levels.length - 1)));
+            }
+        }
+        return interp(srcHz, levels, dstHz);
+    }
+
     public static synchronized void setEnabled(Context c, boolean on) {
         final SharedPreferences g = global(c);
         if (on == isEnabled(c)) return;
