@@ -62,7 +62,7 @@ public class StateCallbacks {
         }
     }
 
-    void notifyPresetsChanged() {
+    public void notifyPresetsChanged() {
         synchronized (mEqUpdateCallbacks) {
             for (final EqUpdatedCallback callback : mEqUpdateCallbacks) {
                 callback.onPresetsChanged();
