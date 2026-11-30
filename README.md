@@ -13,6 +13,8 @@ This fork of LineageOS AudioFX has a Material 3 Expressive redesign and extra so
 **Presets**
 - A chip row under the card jumps straight to any preset
 - It follows your swipes and includes custom presets
+- A smooth curve links the bar tops, and an Undo pops up after dragging bars or switching presets
+- Hold the compare tile to hear the sound without effects
 
 **Sound** (tap the Sound tile)
 - Profiles: Music, Movie, Game and Voice. Each sets bass, virtualiser, loudness, leveller and dialogue together
@@ -20,6 +22,7 @@ This fork of LineageOS AudioFX has a Material 3 Expressive redesign and extra so
 - Volume leveller and dialogue enhancer (Android's DynamicsProcessing)
 - Spatial audio toggle on devices that support it
 - Left/right balance and night mode (manual, or automatic from 10 pm to 7 am)
+- Mono audio (system setting)
 - Optional 10-band equaliser (31 Hz to 16 kHz) on DynamicsProcessing; presets convert both ways
 - Per-app profiles, plus automatic Movie and Game profiles for video and game audio
 - Each output (speaker, wired, every Bluetooth headset) remembers its own settings

@@ -118,6 +118,31 @@ public class EqualizerFragment extends AudioFxBaseFragment
         syncPresetChips();
     }
 
+    // LightningOS: undo for bar drags and chip taps
+    private int mUndoPreset = -1;
+    private float[] mUndoLevels;
+
+    private void showUndo(String message, Runnable undo) {
+        if (getActivity() == null) return;
+        final View root = getActivity().findViewById(android.R.id.content);
+        com.google.android.material.snackbar.Snackbar.make(
+                new android.view.ContextThemeWrapper(getActivity(),
+                        com.google.android.material.R.style.Theme_Material3_DynamicColors_Dark),
+                root, message, com.google.android.material.snackbar.Snackbar.LENGTH_LONG)
+                .setAction(R.string.undo, v -> undo.run())
+                .show();
+    }
+
+    private void restoreEq(int preset, float[] levels) {
+        if (mEqManager.getCurrentPresetIndex() != preset) {
+            jumpToPreset(preset);
+        } else {
+            for (int i = 0; i < levels.length && i < mEqManager.getNumBands(); i++) {
+                mEqManager.setLevel(i, levels[i], false);
+            }
+        }
+    }
+
     // LightningOS: preset chips under the card
     private com.google.android.material.chip.ChipGroup mPresetChips;
     private int mChipSelected = -1;
@@ -140,7 +165,12 @@ public class EqualizerFragment extends AudioFxBaseFragment
             c.setCheckable(true);
             c.setCheckedIconVisible(false);
             c.setOnClickListener(v -> {
-                if (mEqManager.getCurrentPresetIndex() != idx) jumpToPreset(idx);
+                final int prev = mEqManager.getCurrentPresetIndex();
+                if (prev != idx) {
+                    jumpToPreset(idx);
+                    showUndo(getString(R.string.undo_preset_changed,
+                            mEqManager.getLocalizedPresetName(idx)), () -> jumpToPreset(prev));
+                }
                 syncPresetChips();
             });
             mPresetChips.addView(c);
@@ -252,6 +282,22 @@ public class EqualizerFragment extends AudioFxBaseFragment
         mSelectedPosition = mEqManager.getCurrentPresetIndex();
 
         mEqContainer = view.findViewById(R.id.eq_container);
+        // LightningOS: offer undo after dragging bars
+        mEqContainer.setBarInteractionListener(new EqContainerView.BarInteractionListener() {
+            @Override
+            public void onBarTouchStart() {
+                mUndoPreset = mEqManager.getCurrentPresetIndex();
+                mUndoLevels = mEqManager.getLevels().clone();
+            }
+
+            @Override
+            public void onBarTouchEnd() {
+                final int preset = mUndoPreset;
+                final float[] levels = mUndoLevels;
+                if (levels == null) return;
+                showUndo(getString(R.string.undo_eq_changed), () -> restoreEq(preset, levels));
+            }
+        });
         mPresetPager = (InfiniteViewPager) view.findViewById(R.id.pager);
         mPresetPageIndicator = view.findViewById(R.id.indicator);
         mFakePager = view.findViewById(R.id.fake_pager);

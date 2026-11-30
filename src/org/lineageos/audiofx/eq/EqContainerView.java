@@ -84,6 +84,22 @@ public class EqContainerView extends FrameLayout
     private int mPaddingBottom;
     private int mBarWidth;
     private int mBaseBarWidth;
+
+    // LightningOS: smooth curve through the bar tops + touch start/end callbacks for undo
+    private final android.graphics.Paint mCurvePaint =
+            new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+    private final android.graphics.Path mCurvePath = new android.graphics.Path();
+    private BarInteractionListener mBarInteractionListener;
+
+    public interface BarInteractionListener {
+        void onBarTouchStart();
+
+        void onBarTouchEnd();
+    }
+
+    public void setBarInteractionListener(BarInteractionListener l) {
+        mBarInteractionListener = l;
+    }
     private int mBarSeparation;
     private int mBarBottomGrabSpacePadding;
 
@@ -304,6 +320,9 @@ public class EqContainerView extends FrameLayout
     }
 
     public void startBarInteraction(EqBarView bar) {
+        if (mBarInteractionListener != null) {
+            mBarInteractionListener.onBarTouchStart();
+        }
         setControlsVisible(false, false);
         EqBandInfo band = (EqBandInfo) bar.getTag();
         mSelectedBands.add(band.mIndex);
@@ -316,6 +335,9 @@ public class EqContainerView extends FrameLayout
         mSelectedBands.remove((Integer) band.mIndex);
         updateSelectedBands();
         setControlsVisible(mControlsVisible, true);
+        if (mBarInteractionListener != null) {
+            mBarInteractionListener.onBarTouchEnd();
+        }
     }
 
     private EqBarView findBar(float x, float y, List<EqBarView> targets) {
@@ -412,6 +434,40 @@ public class EqContainerView extends FrameLayout
         );
     }
 
+
+    @Override
+    protected void dispatchDraw(@NonNull Canvas canvas) {
+        super.dispatchDraw(canvas);
+        // LightningOS: Catmull-Rom curve through the rounded bar tops
+        final int n = mBarViews.size();
+        if (n < 2) {
+            return;
+        }
+        final float[] xs = new float[n];
+        final float[] ys = new float[n];
+        for (int i = 0; i < n; i++) {
+            final EqBarView b = mBarViews.get(i);
+            xs[i] = b.getX() + b.getWidth() / 2f;
+            ys[i] = b.getY() + b.getWidth() / 2f;
+        }
+        mCurvePath.reset();
+        mCurvePath.moveTo(xs[0], ys[0]);
+        for (int i = 0; i < n - 1; i++) {
+            final int p = Math.max(0, i - 1);
+            final int q = Math.min(n - 1, i + 2);
+            mCurvePath.cubicTo(
+                    xs[i] + (xs[i + 1] - xs[p]) / 6f, ys[i] + (ys[i + 1] - ys[p]) / 6f,
+                    xs[i + 1] - (xs[q] - xs[i]) / 6f, ys[i + 1] - (ys[q] - ys[i]) / 6f,
+                    xs[i + 1], ys[i + 1]);
+        }
+        if (mCurvePaint.getStrokeWidth() == 0f) {
+            mCurvePaint.setStyle(android.graphics.Paint.Style.STROKE);
+            mCurvePaint.setStrokeCap(android.graphics.Paint.Cap.ROUND);
+            mCurvePaint.setStrokeWidth(2.5f * getResources().getDisplayMetrics().density);
+            mCurvePaint.setColor(0xB3FFFFFF);
+        }
+        canvas.drawPath(mCurvePath, mCurvePaint);
+    }
 
     @Override
     protected void onDraw(@NonNull Canvas canvas) {

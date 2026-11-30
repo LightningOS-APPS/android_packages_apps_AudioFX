@@ -64,6 +64,16 @@
     <string name="quick_eq_open">Open AudioFX</string>
     <string name="quick_eq_locked">This preset is locked. Unlock it in AudioFX to change it.</string>
 
+    <string name="undo">Undo</string>
+    <string name="undo_eq_changed">Equaliser changed</string>
+    <string name="undo_preset_changed">Switched to %1$s</string>
+    <string name="compare">Hold to compare</string>
+    <string name="compare_hint">Hold to hear the sound without effects</string>
+    <string name="compare_needs_on">Turn AudioFX on first, then hold to compare</string>
+    <string name="mono">Mono audio</string>
+    <string name="mono_summary">Play the same sound in both ears</string>
+    <string name="mono_unavailable">Mono audio can\'t be changed here</string>
+
     <!-- Quick Settings -->
     <string name="qs_audiofx">AudioFX</string>
     <string name="qs_sound_profile">Sound profile</string>
@@ -80,13 +90,16 @@
 • Reverb, Bass and Virtualiser on their own tiles<br/><br/>
 <b>Presets</b><br/>
 • Chip row under the card: tap to jump to any preset<br/>
-• Chips follow your swipes and include custom presets<br/><br/>
+• Chips follow your swipes and include custom presets<br/>
+• Smooth curve through the bars, and undo after changes<br/>
+• Hold to compare: hear the sound without effects<br/><br/>
 <b>Sound</b><br/>
 • Profiles: Music, Movie, Game and Voice<br/>
 • Loudness boost, volume leveller and dialogue enhancer<br/>
 • Spatial audio toggle on supported devices<br/>
 • Left/right balance and night mode (manual or automatic)<br/>
 • Optional 10-band equaliser<br/>
+• Mono audio<br/>
 • Quick Settings tiles: AudioFX on/off and sound profile<br/>
 • Per-app profiles, and automatic Movie/Game for videos and games<br/>
 • Each headphone remembers its own settings<br/><br/>

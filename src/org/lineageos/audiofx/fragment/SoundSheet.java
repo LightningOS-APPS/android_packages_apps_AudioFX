@@ -184,6 +184,20 @@ public final class SoundSheet {
             }
         });
 
+        // Mono audio: the system-wide accessibility setting
+        final MaterialSwitch mono = root.findViewById(R.id.mono_switch);
+        final android.content.ContentResolver cr = activity.getContentResolver();
+        mono.setChecked(android.provider.Settings.System.getInt(cr, "master_mono", 0) == 1);
+        mono.setOnCheckedChangeListener((b, on) -> {
+            try {
+                android.provider.Settings.System.putInt(cr, "master_mono", on ? 1 : 0);
+            } catch (Throwable t) {
+                b.setOnCheckedChangeListener(null);
+                b.setChecked(!on);
+                Toast.makeText(activity, R.string.mono_unavailable, Toast.LENGTH_SHORT).show();
+            }
+        });
+
         // 10-band equaliser (runs on DynamicsProcessing; converts saved levels both ways)
         final MaterialSwitch tenBand = root.findViewById(R.id.ten_band_switch);
         final boolean tenSupported =

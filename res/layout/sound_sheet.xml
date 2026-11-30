@@ -212,6 +212,22 @@
                 android:valueFrom="-100"
                 android:valueTo="100"
                 app:labelBehavior="gone" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/mono_switch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:text="@string/mono"
+                android:textColor="#E3E2E9"
+                android:textSize="16sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/mono_summary"
+                android:textColor="#A0A1AB"
+                android:textSize="13sp" />
         </LinearLayout>
 
         <LinearLayout
