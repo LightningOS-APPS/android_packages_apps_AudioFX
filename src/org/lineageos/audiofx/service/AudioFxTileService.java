@@ -26,6 +26,7 @@ public class AudioFxTileService extends TileService {
         final MasterConfigControl config = MasterConfigControl.getInstance(this);
         config.setCurrentDeviceEnabled(!config.isCurrentDeviceEnabled());
         AudioFxService.requestUpdate(this, AudioFxService.ALL_CHANGED);
+        org.lineageos.audiofx.widget.AudioFxWidget.updateAll(this);
         refresh();
     }
 

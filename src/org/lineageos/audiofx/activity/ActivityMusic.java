@@ -185,4 +185,13 @@ public class ActivityMusic extends Activity {
     public CompoundButton getGlobalSwitch() {
         return mCurrentDeviceToggle;
     }
+
+    // LightningOS: preset export / import results
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, android.content.Intent data) {
+        if (!org.lineageos.audiofx.PresetSharing.onActivityResult(this, requestCode, resultCode,
+                data)) {
+            super.onActivityResult(requestCode, resultCode, data);
+        }
+    }
 }

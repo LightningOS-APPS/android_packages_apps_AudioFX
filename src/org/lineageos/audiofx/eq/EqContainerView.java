@@ -383,6 +383,13 @@ public class EqContainerView extends FrameLayout
             }
         }
 
+        // LightningOS: live spectrum fills the bar area behind the bars
+        final View spectrum = findViewById(R.id.spectrum);
+        if (spectrum != null) {
+            spectrum.layout(0, mPaddingTop, mWidth,
+                    getHeight() - mPaddingBottom + mBarBottomGrabSpacePadding);
+        }
+
         if (changed || mDashPath == null) {
             mDashPath = new Path();
             mDashPath.reset();

@@ -39,6 +39,7 @@ public class SoundProfileTileService extends TileService {
         }
         SoundSheet.applyProfile(config, CYCLE[next]);
         AudioFxService.requestUpdate(this, AudioFxService.ALL_CHANGED);
+        org.lineageos.audiofx.widget.AudioFxWidget.updateAll(this);
         refresh();
     }
 

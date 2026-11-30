@@ -16,6 +16,7 @@
     <uses-permission android:name="android.permission.MODIFY_AUDIO_ROUTING" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-permission android:name="android.permission.MODIFY_DEFAULT_AUDIO_EFFECTS" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.VIBRATE" />
 
@@ -81,6 +82,19 @@
         </activity>
 
         <service android:name=".service.AudioFxService"/>
+
+        <!-- LightningOS: home screen widget -->
+        <receiver
+            android:name=".widget.AudioFxWidget"
+            android:exported="true"
+            android:label="@string/qs_audiofx">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/audiofx_widget_info" />
+        </receiver>
 
         <!-- LightningOS: Quick Settings tiles -->
         <service

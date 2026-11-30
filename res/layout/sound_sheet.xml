@@ -294,6 +294,34 @@
                 android:text="@string/app_profiles" />
         </LinearLayout>
 
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/expressive_tile"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="12dp">
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/spectrum_switch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:text="@string/spectrum"
+                android:textColor="#E3E2E9"
+                android:textSize="16sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/spectrum_summary"
+                android:textColor="#A0A1AB"
+                android:textSize="13sp" />
+        </LinearLayout>
+
         <TextView
             android:id="@+id/sound_unsupported"
             android:layout_width="match_parent"

@@ -373,6 +373,14 @@ public class AudioFxFragment extends Fragment implements StateCallbacks.DeviceCh
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
+        if (item.getItemId() == R.id.export_presets) {
+            org.lineageos.audiofx.PresetSharing.startExport(getActivity());
+            return true;
+        }
+        if (item.getItemId() == R.id.import_presets) {
+            org.lineageos.audiofx.PresetSharing.startImport(getActivity());
+            return true;
+        }
         if (item.getItemId() == R.id.whats_new) {
             org.lineageos.audiofx.Changelog.show(getActivity());
             return true;

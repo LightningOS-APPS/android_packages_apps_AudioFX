@@ -16,6 +16,14 @@
         </menu>
     </item>
     <item
+            android:id="@+id/export_presets"
+            android:title="@string/presets_export"
+            android:showAsAction="never" />
+    <item
+            android:id="@+id/import_presets"
+            android:title="@string/presets_import"
+            android:showAsAction="never" />
+    <item
             android:id="@+id/whats_new"
             android:title="@string/whats_new"
             android:showAsAction="never" />

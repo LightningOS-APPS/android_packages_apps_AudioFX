@@ -136,6 +136,11 @@ public final class SoundSheet {
         final Context ctx = new ContextThemeWrapper(activity,
                 com.google.android.material.R.style.Theme_Material3_DynamicColors_Dark);
         final MasterConfigControl config = MasterConfigControl.getInstance(activity);
+        // refresh the main screen and any home screen widgets after a change
+        final Runnable changed = () -> {
+            org.lineageos.audiofx.widget.AudioFxWidget.updateAll(activity);
+            if (onChanged != null) onChanged.run();
+        };
         final BottomSheetDialog dialog = new BottomSheetDialog(ctx);
         final View root = LayoutInflater.from(ctx).inflate(R.layout.sound_sheet, null);
         dialog.setContentView(root);
@@ -166,6 +171,19 @@ public final class SoundSheet {
                     org.lineageos.audiofx.SoundProfiles.GLOBAL_PERAPP_AUTO, on).apply();
             config.updateService(AudioFxService.ALL_CHANGED);
         });
+        // Live spectrum behind the EQ bars (needs the microphone permission to read the output)
+        final MaterialSwitch spectrum = root.findViewById(R.id.spectrum_switch);
+        spectrum.setChecked(org.lineageos.audiofx.eq.SpectrumView.isEnabled(activity));
+        spectrum.setOnCheckedChangeListener((b, on) -> {
+            config.getGlobalPrefs().edit().putBoolean(
+                    org.lineageos.audiofx.eq.SpectrumView.PREF_SPECTRUM, on).apply();
+            if (on && activity.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)
+                    != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                activity.requestPermissions(
+                        new String[]{android.Manifest.permission.RECORD_AUDIO}, 7201);
+            }
+        });
+
         root.findViewById(R.id.app_profiles_button).setOnClickListener(
                 v -> AppProfilesDialog.show(activity));
 
@@ -210,7 +228,7 @@ public final class SoundSheet {
                 if (binding[0]) return;
                 applyProfile(config, profile);
                 bind.run();
-                if (onChanged != null) onChanged.run();
+                changed.run();
             });
             chips.addView(c);
         }
@@ -224,7 +242,7 @@ public final class SoundSheet {
             markCustom(config);
             config.updateService(AudioFxService.VOLUME_BOOST_CHANGED);
             bind.run();
-            if (onChanged != null) onChanged.run();
+            changed.run();
         });
 
         leveler.setEnabled(hasDynamics);
@@ -237,7 +255,7 @@ public final class SoundSheet {
             markCustom(config);
             config.updateService(AudioFxService.DYNAMICS_CHANGED);
             bind.run();
-            if (onChanged != null) onChanged.run();
+            changed.run();
         };
         leveler.setOnCheckedChangeListener(dyn);
         dialogue.setOnCheckedChangeListener(dyn);

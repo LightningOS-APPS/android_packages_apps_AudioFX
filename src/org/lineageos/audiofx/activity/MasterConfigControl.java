@@ -182,6 +182,7 @@ public class MasterConfigControl {
         getPrefs().edit().putBoolean(Constants.DEVICE_AUDIOFX_GLOBAL_ENABLE, isChecked).apply();
         getCallbacks().notifyGlobalToggle(isChecked);
         updateService(AudioFxService.ALL_CHANGED);
+        org.lineageos.audiofx.widget.AudioFxWidget.updateAll(mContext);
     }
 
     public synchronized boolean isCurrentDeviceEnabled() {

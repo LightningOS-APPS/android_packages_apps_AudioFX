@@ -10,6 +10,11 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
+    <org.lineageos.audiofx.eq.SpectrumView
+            android:id="@+id/spectrum"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
     <FrameLayout
             android:id="@+id/eq_controls"
             android:padding="12dp"

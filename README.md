@@ -23,6 +23,11 @@ This fork of LineageOS AudioFX has a Material 3 Expressive redesign and extra so
 - Per-app profiles, plus automatic Movie and Game profiles for video and game audio
 - Each output (speaker, wired, every Bluetooth headset) remembers its own settings
 
+**Extras**
+- Live spectrum behind the EQ bars (Sound sheet → Live spectrum)
+- Export and import custom presets as a JSON file (top-bar menu)
+- Home screen widget with an on/off pill and the four profiles
+
 **Quick Settings**
 - AudioFX tile: turn effects on or off for the current output
 - Sound profile tile: cycle Music, Movie, Game and Voice
