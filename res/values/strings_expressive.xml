@@ -24,6 +24,22 @@
     <string name="sound_spatial_unavailable">Spatial audio can\'t be changed here</string>
     <string name="sound_unsupported">Some effects aren\'t supported on this device.</string>
 
+    <!-- Balance + night mode -->
+    <string name="sound_balance">Balance</string>
+    <string name="sound_balance_centre">Centre</string>
+    <string name="sound_balance_left">L %1$d</string>
+    <string name="sound_balance_right">R %1$d</string>
+    <string name="sound_balance_summary">Shift sound towards one ear</string>
+    <string name="sound_night">Night mode</string>
+    <string name="sound_night_summary">Softens loud bangs and deep bass for late listening</string>
+    <string name="sound_night_auto">Turn on automatically at night</string>
+    <string name="sound_night_auto_summary">10 pm to 7 am, applied when playback starts</string>
+
+    <!-- Quick Settings -->
+    <string name="qs_audiofx">AudioFX</string>
+    <string name="qs_sound_profile">Sound profile</string>
+    <string name="qs_off">Off</string>
+
     <!-- What's new -->
     <string name="whats_new">What\'s new</string>
     <string name="changelog_ok">Got it</string>
@@ -39,7 +55,9 @@
 <b>Sound</b><br/>
 • Profiles: Music, Movie, Game and Voice<br/>
 • Loudness boost, volume leveller and dialogue enhancer<br/>
-• Spatial audio toggle on supported devices<br/><br/>
+• Spatial audio toggle on supported devices<br/>
+• Left/right balance and night mode (manual or automatic)<br/>
+• Quick Settings tiles: AudioFX on/off and sound profile<br/><br/>
 <b>Output</b><br/>
 • Output device pill in the top bar with a quick picker<br/><br/>
 <b>Fixes</b><br/>

@@ -241,13 +241,23 @@ class SessionManager implements AudioOutputChangeListener.AudioOutputChangedCall
             // LightningOS: volume leveller + dialogue enhancer
             try {
                 if ((flags & AudioFxService.DYNAMICS_CHANGED) > 0 && session.hasDynamics()) {
+                    final boolean nightAuto = prefs.getBoolean(
+                            org.lineageos.audiofx.Constants.DEVICE_AUDIOFX_NIGHT_AUTO, false);
+                    final int hour = java.util.Calendar.getInstance()
+                            .get(java.util.Calendar.HOUR_OF_DAY);
+                    final boolean night = prefs.getBoolean(
+                            org.lineageos.audiofx.Constants.DEVICE_AUDIOFX_NIGHT_ENABLE, false)
+                            || (nightAuto && (hour >= 22 || hour < 7));
                     session.setDynamics(
                             prefs.getBoolean(
                                     org.lineageos.audiofx.Constants.DEVICE_AUDIOFX_LEVELER_ENABLE,
                                     false),
                             prefs.getBoolean(
                                     org.lineageos.audiofx.Constants.DEVICE_AUDIOFX_DIALOGUE_ENABLE,
-                                    false));
+                                    false),
+                            night,
+                            prefs.getInt(
+                                    org.lineageos.audiofx.Constants.DEVICE_AUDIOFX_BALANCE, 0));
                 }
             } catch (Exception e) {
                 Log.e(TAG, "Error setting dynamics!", e);

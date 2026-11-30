@@ -98,6 +98,14 @@ public final class SoundSheet {
         return false;
     }
 
+    private static String balanceLabel(Context c, int value) {
+        if (value == 0) {
+            return c.getString(R.string.sound_balance_centre);
+        }
+        return value < 0 ? c.getString(R.string.sound_balance_left, -value)
+                : c.getString(R.string.sound_balance_right, value);
+    }
+
     private static boolean isSpeaker(MasterConfigControl config) {
         AudioDeviceInfo d = config.getCurrentDevice();
         return d != null && d.getType() == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER;
@@ -151,6 +159,10 @@ public final class SoundSheet {
         final MaterialSwitch dialogue = root.findViewById(R.id.dialogue_switch);
         final MaterialSwitch spatial = root.findViewById(R.id.spatial_switch);
         final View spatialSummary = root.findViewById(R.id.spatial_summary);
+        final Slider balance = root.findViewById(R.id.balance_slider);
+        final TextView balanceValue = root.findViewById(R.id.balance_value);
+        final MaterialSwitch night = root.findViewById(R.id.night_switch);
+        final MaterialSwitch nightAuto = root.findViewById(R.id.night_auto_switch);
 
         final boolean hasLoudness = isEffectAvailable(AudioEffect.EFFECT_TYPE_LOUDNESS_ENHANCER);
         final boolean hasDynamics =
@@ -173,6 +185,12 @@ public final class SoundSheet {
             loudnessValue.setText(activity.getString(R.string.sound_percent, loud));
             leveler.setChecked(p.getBoolean(Constants.DEVICE_AUDIOFX_LEVELER_ENABLE, false));
             dialogue.setChecked(p.getBoolean(Constants.DEVICE_AUDIOFX_DIALOGUE_ENABLE, false));
+            final int bal = Math.max(-100, Math.min(100,
+                    p.getInt(Constants.DEVICE_AUDIOFX_BALANCE, 0)));
+            balance.setValue(Math.round(bal / 5f) * 5f);
+            balanceValue.setText(balanceLabel(activity, bal));
+            night.setChecked(p.getBoolean(Constants.DEVICE_AUDIOFX_NIGHT_ENABLE, false));
+            nightAuto.setChecked(p.getBoolean(Constants.DEVICE_AUDIOFX_NIGHT_AUTO, false));
             binding[0] = false;
         };
 
@@ -218,6 +236,27 @@ public final class SoundSheet {
         };
         leveler.setOnCheckedChangeListener(dyn);
         dialogue.setOnCheckedChangeListener(dyn);
+
+        // Balance and night mode run on the same dynamics effect
+        balance.setEnabled(hasDynamics);
+        balance.addOnChangeListener((s, value, fromUser) -> {
+            balanceValue.setText(balanceLabel(activity, (int) value));
+            if (!fromUser || binding[0]) return;
+            config.getPrefs().edit()
+                    .putInt(Constants.DEVICE_AUDIOFX_BALANCE, (int) value).apply();
+            config.updateService(AudioFxService.DYNAMICS_CHANGED);
+        });
+        night.setEnabled(hasDynamics);
+        nightAuto.setEnabled(hasDynamics);
+        final android.widget.CompoundButton.OnCheckedChangeListener nightListener = (b, on) -> {
+            if (binding[0]) return;
+            config.getPrefs().edit()
+                    .putBoolean(b == night ? Constants.DEVICE_AUDIOFX_NIGHT_ENABLE
+                            : Constants.DEVICE_AUDIOFX_NIGHT_AUTO, on).apply();
+            config.updateService(AudioFxService.DYNAMICS_CHANGED);
+        };
+        night.setOnCheckedChangeListener(nightListener);
+        nightAuto.setOnCheckedChangeListener(nightListener);
 
         // Spatial audio: system-wide, only shown when the device supports it
         Spatializer sp = null;

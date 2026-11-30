@@ -193,7 +193,13 @@ public abstract class EffectSet {
         return false;
     }
 
-    public void setDynamics(boolean leveler, boolean dialogue) {
+    /**
+     * @param leveler  volume leveller (compressor + limiter)
+     * @param dialogue dialogue enhancer (speech-range lift)
+     * @param night    night mode (heavy compression, tamed bass)
+     * @param balance  left/right balance, -100 (left) .. 100 (right)
+     */
+    public void setDynamics(boolean leveler, boolean dialogue, boolean night, int balance) {
     }
 
     /**

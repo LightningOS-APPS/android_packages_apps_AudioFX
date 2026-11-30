@@ -264,41 +264,51 @@ class AndroidEffects extends EffectSetWithAndroidEq {
     }
 
     @Override
-    public void setDynamics(boolean leveler, boolean dialogue) {
+    public void setDynamics(boolean leveler, boolean dialogue, boolean night, int balance) {
         if (mDynamics == null) {
             return;
         }
         mLeveler = leveler;
         mDialogue = dialogue;
         try {
-            // Volume leveller: gentle full-range compressor with make-up gain...
-            DynamicsProcessing.Mbc mbc = new DynamicsProcessing.Mbc(true, leveler, 1);
+            // Compressor: leveller is gentle, night mode squeezes harder
+            final boolean compress = leveler || night;
+            DynamicsProcessing.Mbc mbc = new DynamicsProcessing.Mbc(true, compress, 1);
             mDynamics.setMbcAllChannelsTo(mbc);
             mDynamics.setMbcBandAllChannelsTo(0, new DynamicsProcessing.MbcBand(
-                    leveler, 20000f,
-                    10f,    // attack ms
-                    250f,   // release ms
-                    3f,     // ratio
-                    -28f,   // threshold dB
-                    8f,     // knee width dB
-                    -90f,   // noise gate threshold dB
-                    1f,     // expander ratio
-                    0f,     // pre gain dB
-                    leveler ? 8f : 0f)); // post (make-up) gain dB
-            // ...and a limiter so the make-up gain never clips
+                    compress, 20000f,
+                    night ? 5f : 10f,      // attack ms
+                    night ? 300f : 250f,   // release ms
+                    night ? 5f : 3f,       // ratio
+                    night ? -38f : -28f,   // threshold dB
+                    8f,                    // knee width dB
+                    -90f,                  // noise gate threshold dB
+                    1f,                    // expander ratio
+                    0f,                    // pre gain dB
+                    !compress ? 0f : (night ? 10f : 8f))); // make-up gain dB
+            // Limiter so make-up gain never clips
             mDynamics.setLimiterAllChannelsTo(new DynamicsProcessing.Limiter(
-                    true, leveler, 0, 1f, 60f, 10f, -2f, 0f));
+                    true, compress, 0, 1f, 60f, 10f, -2f, 0f));
 
-            // Dialogue enhancer: dip the low end, lift the speech range
-            DynamicsProcessing.Eq eq = new DynamicsProcessing.Eq(true, dialogue, 3);
-            eq.setBand(0, new DynamicsProcessing.EqBand(dialogue, 250f, dialogue ? -3f : 0f));
-            eq.setBand(1, new DynamicsProcessing.EqBand(dialogue, 4500f, dialogue ? 5f : 0f));
-            eq.setBand(2, new DynamicsProcessing.EqBand(dialogue, 20000f, dialogue ? 1.5f : 0f));
+            // Post-EQ: dialogue lifts speech, night mode tames the bass
+            final boolean eqOn = dialogue || night;
+            DynamicsProcessing.Eq eq = new DynamicsProcessing.Eq(true, eqOn, 3);
+            eq.setBand(0, new DynamicsProcessing.EqBand(eqOn, 250f,
+                    (dialogue ? -3f : 0f) + (night ? -6f : 0f)));
+            eq.setBand(1, new DynamicsProcessing.EqBand(eqOn, 4500f, dialogue ? 5f : 0f));
+            eq.setBand(2, new DynamicsProcessing.EqBand(eqOn, 20000f, dialogue ? 1.5f : 0f));
             mDynamics.setPostEqAllChannelsTo(eq);
 
-            mDynamics.setEnabled(mGlobalEnabled && (leveler || dialogue));
+            // Balance: attenuate the opposite side, up to 24 dB
+            final int b = Math.max(-100, Math.min(100, balance));
+            final float att = Math.abs(b) * 0.24f;
+            mDynamics.setInputGainbyChannel(0, b > 0 ? -att : 0f);
+            mDynamics.setInputGainbyChannel(1, b < 0 ? -att : 0f);
+
+            mDynamics.setEnabled(mGlobalEnabled && (compress || eqOn || b != 0));
         } catch (Exception e) {
-            Log.e(TAG, "Unable to set dynamics leveler=" + leveler + " dialogue=" + dialogue, e);
+            Log.e(TAG, "Unable to set dynamics leveler=" + leveler + " dialogue=" + dialogue
+                    + " night=" + night + " balance=" + balance, e);
         }
     }
 

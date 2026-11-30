@@ -43,6 +43,9 @@
                 <action android:name="android.media.action.DISPLAY_AUDIO_EFFECT_CONTROL_PANEL"/>
                 <category android:name="android.intent.category.DEFAULT"/>
             </intent-filter>
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES"/>
+            </intent-filter>
         </activity>
         <activity
                 android:name=".activity.ControlPanelPicker"
@@ -78,6 +81,32 @@
         </activity>
 
         <service android:name=".service.AudioFxService"/>
+
+        <!-- LightningOS: Quick Settings tiles -->
+        <service
+            android:name=".service.AudioFxTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_qs_audiofx"
+            android:label="@string/qs_audiofx"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="true" />
+        </service>
+
+        <service
+            android:name=".service.SoundProfileTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_qs_sound_profile"
+            android:label="@string/qs_sound_profile"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
 
         <receiver android:name=".receiver.ServiceDispatcher"
             android:exported="true">

@@ -41,6 +41,19 @@ public class AudioFxService extends Service
 
     public static final String EXTRA_DEVICE = "device";
 
+    // LightningOS: lets tiles/widgets push pref changes to the backend without binding
+    public static final String ACTION_UPDATE = "org.lineageos.audiofx.action.UPDATE";
+    public static final String EXTRA_FLAGS = "flags";
+
+    public static void requestUpdate(android.content.Context context, int flags) {
+        try {
+            context.startService(new Intent(context, AudioFxService.class)
+                    .setAction(ACTION_UPDATE).putExtra(EXTRA_FLAGS, flags));
+        } catch (Exception e) {
+            Log.w(TAG, "requestUpdate failed", e);
+        }
+    }
+
     // flags for updateService to minimize DSP traffic
     public static final int EQ_CHANGED = 0x1;
     public static final int BASS_BOOST_CHANGED = 0x2;
@@ -129,7 +142,11 @@ public class AudioFxService extends Service
                     AudioEffect.ERROR_BAD_VALUE);
             String pkg = intent.getStringExtra(AudioEffect.EXTRA_PACKAGE_NAME);
 
-            if (action.equals(AudioEffect.ACTION_OPEN_AUDIO_EFFECT_CONTROL_SESSION)) {
+            if (action.equals(ACTION_UPDATE)) {
+                if (mSessionManager != null) {
+                    update(intent.getIntExtra(EXTRA_FLAGS, ALL_CHANGED));
+                }
+            } else if (action.equals(AudioEffect.ACTION_OPEN_AUDIO_EFFECT_CONTROL_SESSION)) {
                 mSessionManager.addSession(sessionId);
             } else if (action.equals(AudioEffect.ACTION_CLOSE_AUDIO_EFFECT_CONTROL_SESSION)) {
                 mSessionManager.removeSession(sessionId);

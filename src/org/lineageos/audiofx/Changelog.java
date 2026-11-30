@@ -13,7 +13,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 /** "What's new" dialog, shown once per changelog version. */
 public final class Changelog {
-    private static final int VERSION = 2;
+    private static final int VERSION = 3;
     private static final String PREFS = "lightning_expressive";
     private static final String KEY = "changelog_seen_version";
 
