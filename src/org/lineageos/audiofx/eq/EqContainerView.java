@@ -263,6 +263,14 @@ public class EqContainerView extends FrameLayout
                     bar.setAlpha(0.8f);
                 }
                 bar.setBackgroundColor(Color.WHITE);
+                // LightningOS: pill bars
+                bar.setOutlineProvider(new android.view.ViewOutlineProvider() {
+                    @Override
+                    public void getOutline(android.view.View v, android.graphics.Outline o) {
+                        o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), v.getWidth() / 2f);
+                    }
+                });
+                bar.setClipToOutline(true);
 
                 addView(bar, getFrameParams(i));
                 bar.setParentHeight(mHeight, getTop());
