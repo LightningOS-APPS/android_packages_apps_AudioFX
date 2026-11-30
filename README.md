@@ -19,6 +19,7 @@ This fork of LineageOS AudioFX has a Material 3 Expressive redesign and extra so
 **Sound** (tap the Sound tile)
 - Profiles: Music, Movie, Game and Voice. Each sets bass, virtualiser, loudness, leveller and dialogue together
 - Personal sound: a hearing test (pulsed tones at 250 Hz to 8 kHz) compared with the ISO 226 threshold of hearing, turned into a "Personal sound" EQ preset with the half-gain rule
+- Headphone correction: pick your model from over 6,000 AutoEq results (10-band, best measurement source per model), with a strength slider; saved per output
 - Loudness boost (Android's LoudnessEnhancer)
 - Volume leveller and dialogue enhancer (Android's DynamicsProcessing)
 - Spatial audio toggle on devices that support it
@@ -51,3 +52,6 @@ This fork of LineageOS AudioFX has a Material 3 Expressive redesign and extra so
 
 A "What's new" screen lists the changes. Open it from the menu in the top bar.
 
+## Credits
+
+Headphone correction data comes from [AutoEq](https://github.com/jaakkopasanen/AutoEq) by Jaakko Pasanen, MIT licence (bundled as `res/raw/autoeq.tsv`; the licence text ships as `res/raw/autoeq_license.txt`). Measurements are by oratory1990, crinacle, Rtings, Innerfidelity and the other sources credited in AutoEq.

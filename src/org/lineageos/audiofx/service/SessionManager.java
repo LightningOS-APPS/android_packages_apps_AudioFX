@@ -120,6 +120,24 @@ class SessionManager implements AudioOutputChangeListener.AudioOutputChangedCall
                 org.lineageos.audiofx.TenBandEq.FREQS_HZ, 12f);
     }
 
+    /**
+     * LightningOS: ISO 226 loudness compensation plus AutoEq headphone correction, both on the
+     * 10 ISO bands, summed into one curve for the post-EQ (auto headroom covers the boosts).
+     */
+    private float[] toneCurve(android.content.SharedPreferences prefs) {
+        final float[] loud = prefs.getBoolean(
+                org.lineageos.audiofx.Constants.DEVICE_AUDIOFX_LOUDNESS_COMP, false)
+                ? loudnessCompensation() : null;
+        final float[] hp = org.lineageos.audiofx.HeadphoneCorrection.gainsFor(mContext,
+                prefs.getString(org.lineageos.audiofx.Constants.DEVICE_AUDIOFX_HP_MODEL, null),
+                prefs.getInt(org.lineageos.audiofx.Constants.DEVICE_AUDIOFX_HP_STRENGTH, 100));
+        if (loud == null) return hp;
+        if (hp == null) return loud;
+        final float[] sum = new float[loud.length];
+        for (int i = 0; i < sum.length; i++) sum[i] = loud[i] + (i < hp.length ? hp[i] : 0f);
+        return sum;
+    }
+
     public void addSession(int stream, String pkg, int contentType) {
         synchronized (mAudioSessionsL) {
             if (pkg != null) {
@@ -329,9 +347,7 @@ class SessionManager implements AudioOutputChangeListener.AudioOutputChangedCall
                                     org.lineageos.audiofx.Constants.DEVICE_AUDIOFX_LIMITER, true),
                             prefs.getInt(
                                     org.lineageos.audiofx.Constants.DEVICE_AUDIOFX_OUTPUT_GAIN, 0),
-                            prefs.getBoolean(
-                                    org.lineageos.audiofx.Constants.DEVICE_AUDIOFX_LOUDNESS_COMP,
-                                    false) ? loudnessCompensation() : null);
+                            toneCurve(prefs));
                 }
             } catch (Exception e) {
                 Log.e(TAG, "Error setting mastering!", e);

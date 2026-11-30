@@ -107,6 +107,17 @@
     <string name="ht_again">Test again</string>
     <string name="ht_preset_name">Personal sound</string>
 
+    <!-- Headphone correction (AutoEq) -->
+    <string name="hp_correction">Headphone correction</string>
+    <string name="hp_correction_summary">Flattens your headphones\' sound using measurements from over 6,000 models (AutoEq)</string>
+    <string name="hp_off">Off</string>
+    <string name="hp_off_summary">No correction</string>
+    <string name="hp_search">Search headphones</string>
+    <string name="hp_strength">Strength</string>
+    <string name="hp_type_over">Over-ear</string>
+    <string name="hp_type_in">In-ear</string>
+    <string name="hp_type_earbud">Earbud</string>
+
     <!-- Quick Settings -->
     <string name="qs_audiofx">AudioFX</string>
     <string name="qs_sound_profile">Sound profile</string>
@@ -129,6 +140,7 @@
 <b>Sound</b><br/>
 • Profiles: Music, Movie, Game and Voice<br/>
 • Personal sound: a hearing test that tunes the equaliser to your ears<br/>
+• Headphone correction for over 6,000 models (AutoEq)<br/>
 • Loudness boost, volume leveller and dialogue enhancer<br/>
 • Spatial audio toggle on supported devices<br/>
 • Left/right balance and night mode (manual or automatic)<br/>

@@ -221,6 +221,43 @@ public final class SoundSheet {
             config.updateService(AudioFxService.DYNAMICS_CHANGED);
         });
 
+        // Headphone correction (AutoEq), saved per output like everything else
+        final TextView hpModel = root.findViewById(R.id.hp_model);
+        final Slider hpStrength = root.findViewById(R.id.hp_strength);
+        final TextView hpStrengthValue = root.findViewById(R.id.hp_strength_value);
+        final View hpStrengthRow = root.findViewById(R.id.hp_strength_row);
+        final Runnable bindHp = () -> {
+            final String model = config.getPrefs().getString(Constants.DEVICE_AUDIOFX_HP_MODEL, null);
+            final boolean on = model != null
+                    && org.lineageos.audiofx.HeadphoneCorrection.find(activity, model) != null;
+            hpModel.setText(on ? model : activity.getString(R.string.hp_off));
+            hpStrengthRow.setVisibility(on ? View.VISIBLE : View.GONE);
+            hpStrength.setVisibility(on ? View.VISIBLE : View.GONE);
+            final int st = config.getPrefs().getInt(Constants.DEVICE_AUDIOFX_HP_STRENGTH, 100);
+            hpStrength.setValue(Math.round(Math.max(0, Math.min(100, st)) / 10f) * 10f);
+            hpStrengthValue.setText(activity.getString(R.string.sound_percent, st));
+        };
+        bindHp.run();
+        root.findViewById(R.id.hp_pick).setOnClickListener(v ->
+                HeadphonePickerDialog.show(activity, name -> {
+                    final SharedPreferences.Editor e = config.getPrefs().edit();
+                    if (name == null) {
+                        e.remove(Constants.DEVICE_AUDIOFX_HP_MODEL);
+                    } else {
+                        e.putString(Constants.DEVICE_AUDIOFX_HP_MODEL, name);
+                    }
+                    e.apply();
+                    config.updateService(AudioFxService.DYNAMICS_CHANGED);
+                    bindHp.run();
+                }));
+        hpStrength.addOnChangeListener((sl, value, fromUser) -> {
+            hpStrengthValue.setText(activity.getString(R.string.sound_percent, (int) value));
+            if (!fromUser) return;
+            config.getPrefs().edit()
+                    .putInt(Constants.DEVICE_AUDIOFX_HP_STRENGTH, (int) value).apply();
+            config.updateService(AudioFxService.DYNAMICS_CHANGED);
+        });
+
         // Mono audio: the system-wide accessibility setting
         final MaterialSwitch mono = root.findViewById(R.id.mono_switch);
         final android.content.ContentResolver cr = activity.getContentResolver();
