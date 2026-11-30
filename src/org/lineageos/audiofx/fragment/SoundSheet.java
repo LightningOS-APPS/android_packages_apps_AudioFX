@@ -503,7 +503,9 @@ public final class SoundSheet {
         // Spatial audio: system-wide, only shown when the device supports it
         Spatializer sp = null;
         try {
-            sp = activity.getSystemService(AudioManager.class).getSpatializer();
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S_V2) {
+                sp = activity.getSystemService(AudioManager.class).getSpatializer();
+            }
         } catch (Throwable t) {
             // ignored
         }

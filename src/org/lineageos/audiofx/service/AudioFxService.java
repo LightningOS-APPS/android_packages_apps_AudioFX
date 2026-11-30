@@ -141,9 +141,13 @@ public class AudioFxService extends Service
                 mHandler.postDelayed(mVolumeUpdate, 150);
             }
         };
-        registerReceiver(mVolumeReceiver,
-                new android.content.IntentFilter("android.media.VOLUME_CHANGED_ACTION"),
-                RECEIVER_EXPORTED);
+        final android.content.IntentFilter volumeFilter =
+                new android.content.IntentFilter("android.media.VOLUME_CHANGED_ACTION");
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(mVolumeReceiver, volumeFilter, RECEIVER_EXPORTED);
+        } else {
+            registerReceiver(mVolumeReceiver, volumeFilter);
+        }
     }
 
     private android.content.BroadcastReceiver mVolumeReceiver;
