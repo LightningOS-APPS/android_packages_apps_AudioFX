@@ -186,7 +186,8 @@ public final class SoundSheet {
 
         // 10-band equaliser (runs on DynamicsProcessing; converts saved levels both ways)
         final MaterialSwitch tenBand = root.findViewById(R.id.ten_band_switch);
-        final boolean tenSupported = hasDynamics
+        final boolean tenSupported =
+                isEffectAvailable(AudioEffect.EFFECT_TYPE_DYNAMICS_PROCESSING)
                 && org.lineageos.audiofx.TenBandEq.isSupported(activity);
         root.findViewById(R.id.ten_band_tile).setVisibility(
                 tenSupported ? View.VISIBLE : View.GONE);
