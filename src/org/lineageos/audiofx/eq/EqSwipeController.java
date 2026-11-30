@@ -9,6 +9,7 @@ package org.lineageos.audiofx.eq;
 import android.content.Context;
 import android.util.AttributeSet;
 import android.view.MotionEvent;
+import android.view.View;
 import android.view.VelocityTracker;
 import android.view.ViewConfiguration;
 import android.view.ViewGroup;
@@ -57,6 +58,13 @@ public class EqSwipeController extends LinearLayout {
     public boolean onInterceptTouchEvent(MotionEvent event) {
         float x = event.getX();
         float y = event.getY();
+
+        // LightningOS: let the preset chip row scroll and take taps itself
+        final View chips = findViewById(R.id.preset_chip_scroll);
+        if (chips != null && chips.getVisibility() == View.VISIBLE
+                && y >= chips.getTop() && y <= chips.getBottom()) {
+            return false;
+        }
 
         // don't intercept touches over the EQ controls
         return !(mControls.getRight() > x) || !(mControls.getTop() < y)
