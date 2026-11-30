@@ -444,6 +444,8 @@ public class EqualizerManager {
     }
 
     public float getLevel(int band) {
+        // LightningOS: old bars may ask briefly while switching between 5 and 10 bands
+        if (band < 0 || band >= mGlobalLevels.length) return 0f;
         return mGlobalLevels[band];
     }
 

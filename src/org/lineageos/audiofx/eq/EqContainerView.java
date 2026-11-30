@@ -529,6 +529,8 @@ public class EqContainerView extends FrameLayout
     @Override
     public void onBandLevelChange(int band, float dB, boolean fromSystem) {
         if (mFirstLayout) return;
+        // LightningOS: the band count can change (10-band switch) before the bars rebuild
+        if (band < 0 || band >= mBandInfo.size()) return;
         mBandInfo.get(band).mDb = dB != 0 ? String.format("%+1.1f", dB) : "0.0";
         invalidate();
     }
