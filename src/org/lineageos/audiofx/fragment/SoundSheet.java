@@ -94,6 +94,56 @@ public final class SoundSheet {
                 : c.getString(R.string.sound_balance_right, value);
     }
 
+    // LightningOS: which implementation of each effect the ROM provides
+    private static final UUID[] ENGINE_TYPES = {
+            AudioEffect.EFFECT_TYPE_EQUALIZER, AudioEffect.EFFECT_TYPE_BASS_BOOST,
+            AudioEffect.EFFECT_TYPE_VIRTUALIZER, AudioEffect.EFFECT_TYPE_PRESET_REVERB,
+            AudioEffect.EFFECT_TYPE_DYNAMICS_PROCESSING, AudioEffect.EFFECT_TYPE_LOUDNESS_ENHANCER
+    };
+    private static final int[] ENGINE_LABELS = {
+            R.string.engine_eq, R.string.engine_bass, R.string.engine_virtualizer,
+            R.string.engine_reverb, R.string.engine_dynamics, R.string.engine_loudness
+    };
+
+    private static boolean isVendor(String implementor) {
+        if (implementor == null) return false;
+        final String s = implementor.toLowerCase(java.util.Locale.ROOT);
+        return !(s.contains("android open source") || s.contains("google")
+                || s.contains("nxp") || s.contains("aosp"));
+    }
+
+    private static void buildEngineList(Context c, android.widget.LinearLayout list) {
+        AudioEffect.Descriptor[] all;
+        try {
+            all = AudioEffect.queryEffects();
+        } catch (Throwable t) {
+            all = new AudioEffect.Descriptor[0];
+        }
+        if (all == null) all = new AudioEffect.Descriptor[0];
+        final float d = c.getResources().getDisplayMetrics().density;
+        for (int i = 0; i < ENGINE_TYPES.length; i++) {
+            final StringBuilder impls = new StringBuilder();
+            for (AudioEffect.Descriptor desc : all) {
+                if (!ENGINE_TYPES[i].equals(desc.type)) continue;
+                if (impls.length() > 0) impls.append('\n');
+                impls.append(desc.implementor).append(" · ").append(c.getString(
+                        isVendor(desc.implementor) ? R.string.engine_vendor
+                                : R.string.engine_software));
+            }
+            final TextView name = new TextView(c);
+            name.setText(ENGINE_LABELS[i]);
+            name.setTextSize(15);
+            name.setTextColor(c.getColor(R.color.lfx_on_surface));
+            name.setPadding(0, i == 0 ? 0 : (int) (10 * d), 0, 0);
+            final TextView value = new TextView(c);
+            value.setText(impls.length() > 0 ? impls : c.getString(R.string.engine_missing));
+            value.setTextSize(13);
+            value.setTextColor(c.getColor(R.color.lfx_on_surface_variant));
+            list.addView(name);
+            list.addView(value);
+        }
+    }
+
     private static boolean isSpeaker(MasterConfigControl config) {
         AudioDeviceInfo d = config.getCurrentDevice();
         return d != null && d.getType() == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER;
@@ -419,6 +469,8 @@ public final class SoundSheet {
                 }
             });
         }
+
+        buildEngineList(activity, root.findViewById(R.id.engine_list));
 
         if (!hasLoudness || !hasDynamics) {
             root.findViewById(R.id.sound_unsupported).setVisibility(View.VISIBLE);

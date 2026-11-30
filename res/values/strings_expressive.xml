@@ -118,6 +118,18 @@
     <string name="hp_type_in">In-ear</string>
     <string name="hp_type_earbud">Earbud</string>
 
+    <!-- Audio engine -->
+    <string name="engine">Audio engine</string>
+    <string name="engine_eq">Equaliser</string>
+    <string name="engine_bass">Bass boost</string>
+    <string name="engine_virtualizer">Virtualiser</string>
+    <string name="engine_reverb">Reverb</string>
+    <string name="engine_dynamics">Dynamics processing (leveller, mastering, 10-band)</string>
+    <string name="engine_loudness">Loudness boost</string>
+    <string name="engine_vendor">Vendor / DSP</string>
+    <string name="engine_software">Android software</string>
+    <string name="engine_missing">Not available on this device</string>
+
     <!-- Quick Settings -->
     <string name="qs_audiofx">AudioFX</string>
     <string name="qs_sound_profile">Sound profile</string>
@@ -141,6 +153,7 @@
 • Profiles: Music, Movie, Game and Voice<br/>
 • Personal sound: a hearing test that tunes the equaliser to your ears<br/>
 • Headphone correction for over 6,000 models (AutoEq)<br/>
+• Audio engine card: see which effects run on your phone\'s vendor DSP<br/>
 • Loudness boost, volume leveller and dialogue enhancer<br/>
 • Spatial audio toggle on supported devices<br/>
 • Left/right balance and night mode (manual or automatic)<br/>
