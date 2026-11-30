@@ -85,7 +85,7 @@ public class AudioFxWidget extends AppWidgetProvider {
                     context.getString(on ? R.string.widget_on : R.string.qs_off));
             v.setInt(R.id.widget_toggle, "setBackgroundResource",
                     on ? R.drawable.widget_pill_on : R.drawable.widget_pill_off);
-            v.setTextColor(R.id.widget_toggle, on ? 0xFF16245E : 0xFFE3E2E9);
+            v.setTextColor(R.id.widget_toggle, on ? context.getColor(R.color.lfx_on_primary) : context.getColor(R.color.lfx_on_surface));
             v.setOnClickPendingIntent(R.id.widget_toggle,
                     broadcast(context, 1, new Intent(ACTION_TOGGLE)));
 
@@ -94,7 +94,7 @@ public class AudioFxWidget extends AppWidgetProvider {
                 v.setTextViewText(IDS[i], SoundSheet.profileLabel(context, PROFILES[i]));
                 v.setInt(IDS[i], "setBackgroundResource",
                         sel ? R.drawable.widget_pill_on : R.drawable.widget_pill_off);
-                v.setTextColor(IDS[i], sel ? 0xFF16245E : 0xFFE3E2E9);
+                v.setTextColor(IDS[i], sel ? context.getColor(R.color.lfx_on_primary) : context.getColor(R.color.lfx_on_surface));
                 v.setOnClickPendingIntent(IDS[i], broadcast(context, 10 + i,
                         new Intent(ACTION_PROFILE).putExtra(EXTRA_PROFILE, PROFILES[i])));
             }

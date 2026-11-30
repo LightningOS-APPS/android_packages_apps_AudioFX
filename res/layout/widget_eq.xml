@@ -25,7 +25,7 @@
             android:ellipsize="end"
             android:fontFamily="sans-serif-medium"
             android:maxLines="1"
-            android:textColor="#E3E2E9"
+            android:textColor="@color/lfx_on_surface"
             android:textSize="18sp" />
 
         <TextView
@@ -35,7 +35,7 @@
             android:ellipsize="end"
             android:maxLines="1"
             android:maxWidth="140dp"
-            android:textColor="#C6C6D0"
+            android:textColor="@color/lfx_on_surface_variant"
             android:textSize="13sp" />
     </LinearLayout>
 

@@ -5,7 +5,7 @@
 This fork of LineageOS AudioFX has a Material 3 Expressive redesign and extra sound features.
 
 **Look**
-- Dark Material You surfaces throughout
+- Dark Material You surfaces that follow your wallpaper colours (Android 12+; preset colours are harmonised with them)
 - Presets sit on a rounded card tinted with each preset's colour
 - Wide, pill-shaped EQ bars spread across the card
 - Reverb, Bass and Virtualiser get their own tiles and cards
@@ -31,6 +31,7 @@ This fork of LineageOS AudioFX has a Material 3 Expressive redesign and extra so
 **Extras**
 - Live spectrum behind the EQ bars (Sound sheet → Live spectrum)
 - Export and import custom presets as a JSON file (top-bar menu)
+- Back up and restore every AudioFX setting (all outputs, presets, profiles) as one file
 - Home screen widget with an on/off pill and the four profiles
 - Equaliser widget: tap the bars to open a floating equaliser over the home screen with draggable bars and preset chips
 

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LightningOS: Material You colour roles (dark) -->
+<resources>
+    <color name="lfx_surface">@android:color/system_neutral1_900</color>
+    <color name="lfx_container">@android:color/system_neutral1_800</color>
+    <color name="lfx_container_highest">@android:color/system_neutral2_700</color>
+    <color name="lfx_primary">@android:color/system_accent1_200</color>
+    <color name="lfx_on_primary">@android:color/system_accent1_800</color>
+    <color name="lfx_on_surface">@android:color/system_neutral1_100</color>
+    <color name="lfx_on_surface_variant">@android:color/system_neutral2_200</color>
+    <color name="lfx_outline">@android:color/system_neutral2_400</color>
+</resources>

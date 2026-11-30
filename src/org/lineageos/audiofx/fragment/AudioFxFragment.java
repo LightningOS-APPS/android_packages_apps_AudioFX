@@ -237,9 +237,9 @@ public class AudioFxFragment extends Fragment implements StateCallbacks.DeviceCh
         mDevicePill = new com.google.android.material.button.MaterialButton(
                 new android.view.ContextThemeWrapper(getActivity(),
                         com.google.android.material.R.style.Theme_Material3_DynamicColors_Dark));
-        mDevicePill.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF2A2C35));
-        mDevicePill.setTextColor(0xFFE3E2E9);
-        mDevicePill.setIconTint(android.content.res.ColorStateList.valueOf(0xFFE3E2E9));
+        mDevicePill.setBackgroundTintList(android.content.res.ColorStateList.valueOf(getActivity().getColor(R.color.lfx_container_highest)));
+        mDevicePill.setTextColor(getActivity().getColor(R.color.lfx_on_surface));
+        mDevicePill.setIconTint(android.content.res.ColorStateList.valueOf(getActivity().getColor(R.color.lfx_on_surface)));
         mDevicePill.setCornerRadius((int) (24 * d));
         mDevicePill.setAllCaps(false);
         mDevicePill.setSingleLine(true);
@@ -379,6 +379,14 @@ public class AudioFxFragment extends Fragment implements StateCallbacks.DeviceCh
         }
         if (item.getItemId() == R.id.import_presets) {
             org.lineageos.audiofx.PresetSharing.startImport(getActivity());
+            return true;
+        }
+        if (item.getItemId() == R.id.backup_settings) {
+            org.lineageos.audiofx.SettingsBackup.startBackup(getActivity());
+            return true;
+        }
+        if (item.getItemId() == R.id.restore_settings) {
+            org.lineageos.audiofx.SettingsBackup.startRestore(getActivity());
             return true;
         }
         if (item.getItemId() == R.id.whats_new) {

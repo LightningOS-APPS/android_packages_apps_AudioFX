@@ -190,7 +190,9 @@ public class ActivityMusic extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, android.content.Intent data) {
         if (!org.lineageos.audiofx.PresetSharing.onActivityResult(this, requestCode, resultCode,
-                data)) {
+                data)
+                && !org.lineageos.audiofx.SettingsBackup.onActivityResult(this, requestCode,
+                        resultCode, data)) {
             super.onActivityResult(requestCode, resultCode, data);
         }
     }

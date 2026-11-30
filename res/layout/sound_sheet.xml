@@ -22,7 +22,7 @@
             android:layout_height="wrap_content"
             android:fontFamily="sans-serif-medium"
             android:text="@string/sound_title"
-            android:textColor="#E3E2E9"
+            android:textColor="@color/lfx_on_surface"
             android:textSize="22sp" />
 
         <TextView
@@ -30,7 +30,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:textColor="#C6C6D0"
+            android:textColor="@color/lfx_on_surface_variant"
             android:textSize="14sp" />
 
         <TextView
@@ -38,7 +38,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
             android:text="@string/sound_profiles"
-            android:textColor="#C6C6D0"
+            android:textColor="@color/lfx_on_surface_variant"
             android:textSize="14sp" />
 
         <HorizontalScrollView
@@ -76,14 +76,14 @@
                     android:layout_weight="1"
                     android:fontFamily="sans-serif-medium"
                     android:text="@string/sound_loudness"
-                    android:textColor="#E3E2E9"
+                    android:textColor="@color/lfx_on_surface"
                     android:textSize="16sp" />
 
                 <TextView
                     android:id="@+id/loudness_value"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textColor="#C6C6D0"
+                    android:textColor="@color/lfx_on_surface_variant"
                     android:textSize="14sp" />
             </LinearLayout>
 
@@ -91,7 +91,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/sound_loudness_summary"
-                android:textColor="#A0A1AB"
+                android:textColor="@color/lfx_outline"
                 android:textSize="13sp" />
 
             <com.google.android.material.slider.Slider
@@ -121,14 +121,14 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-medium"
                 android:text="@string/sound_leveler"
-                android:textColor="#E3E2E9"
+                android:textColor="@color/lfx_on_surface"
                 android:textSize="16sp" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/sound_leveler_summary"
-                android:textColor="#A0A1AB"
+                android:textColor="@color/lfx_outline"
                 android:textSize="13sp" />
 
             <com.google.android.material.materialswitch.MaterialSwitch
@@ -138,14 +138,14 @@
                 android:layout_marginTop="8dp"
                 android:fontFamily="sans-serif-medium"
                 android:text="@string/sound_dialogue"
-                android:textColor="#E3E2E9"
+                android:textColor="@color/lfx_on_surface"
                 android:textSize="16sp" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/sound_dialogue_summary"
-                android:textColor="#A0A1AB"
+                android:textColor="@color/lfx_outline"
                 android:textSize="13sp" />
 
             <com.google.android.material.materialswitch.MaterialSwitch
@@ -155,7 +155,7 @@
                 android:layout_marginTop="8dp"
                 android:fontFamily="sans-serif-medium"
                 android:text="@string/sound_spatial"
-                android:textColor="#E3E2E9"
+                android:textColor="@color/lfx_on_surface"
                 android:textSize="16sp" />
 
             <TextView
@@ -163,7 +163,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/sound_spatial_summary"
-                android:textColor="#A0A1AB"
+                android:textColor="@color/lfx_outline"
                 android:textSize="13sp" />
         </LinearLayout>
 
@@ -186,14 +186,14 @@
                     android:layout_weight="1"
                     android:fontFamily="sans-serif-medium"
                     android:text="@string/sound_balance"
-                    android:textColor="#E3E2E9"
+                    android:textColor="@color/lfx_on_surface"
                     android:textSize="16sp" />
 
                 <TextView
                     android:id="@+id/balance_value"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textColor="#C6C6D0"
+                    android:textColor="@color/lfx_on_surface_variant"
                     android:textSize="14sp" />
             </LinearLayout>
 
@@ -201,7 +201,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/sound_balance_summary"
-                android:textColor="#A0A1AB"
+                android:textColor="@color/lfx_outline"
                 android:textSize="13sp" />
 
             <com.google.android.material.slider.Slider
@@ -219,14 +219,14 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-medium"
                 android:text="@string/mono"
-                android:textColor="#E3E2E9"
+                android:textColor="@color/lfx_on_surface"
                 android:textSize="16sp" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/mono_summary"
-                android:textColor="#A0A1AB"
+                android:textColor="@color/lfx_outline"
                 android:textSize="13sp" />
         </LinearLayout>
 
@@ -247,14 +247,14 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-medium"
                 android:text="@string/sound_night"
-                android:textColor="#E3E2E9"
+                android:textColor="@color/lfx_on_surface"
                 android:textSize="16sp" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/sound_night_summary"
-                android:textColor="#A0A1AB"
+                android:textColor="@color/lfx_outline"
                 android:textSize="13sp" />
 
             <com.google.android.material.materialswitch.MaterialSwitch
@@ -263,14 +263,14 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:text="@string/sound_night_auto"
-                android:textColor="#E3E2E9"
+                android:textColor="@color/lfx_on_surface"
                 android:textSize="15sp" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/sound_night_auto_summary"
-                android:textColor="#A0A1AB"
+                android:textColor="@color/lfx_outline"
                 android:textSize="13sp" />
         </LinearLayout>
 
@@ -291,14 +291,14 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-medium"
                 android:text="@string/perapp_auto"
-                android:textColor="#E3E2E9"
+                android:textColor="@color/lfx_on_surface"
                 android:textSize="16sp" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/perapp_auto_summary"
-                android:textColor="#A0A1AB"
+                android:textColor="@color/lfx_outline"
                 android:textSize="13sp" />
 
             <com.google.android.material.button.MaterialButton
@@ -315,7 +315,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
             android:text="@string/mastering"
-            android:textColor="#C6C6D0"
+            android:textColor="@color/lfx_on_surface_variant"
             android:textSize="14sp" />
 
         <LinearLayout
@@ -335,14 +335,14 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-medium"
                 android:text="@string/headroom"
-                android:textColor="#E3E2E9"
+                android:textColor="@color/lfx_on_surface"
                 android:textSize="16sp" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/headroom_summary"
-                android:textColor="#A0A1AB"
+                android:textColor="@color/lfx_outline"
                 android:textSize="13sp" />
 
             <com.google.android.material.materialswitch.MaterialSwitch
@@ -352,14 +352,14 @@
                 android:layout_marginTop="8dp"
                 android:fontFamily="sans-serif-medium"
                 android:text="@string/limiter"
-                android:textColor="#E3E2E9"
+                android:textColor="@color/lfx_on_surface"
                 android:textSize="16sp" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/limiter_summary"
-                android:textColor="#A0A1AB"
+                android:textColor="@color/lfx_outline"
                 android:textSize="13sp" />
 
             <com.google.android.material.materialswitch.MaterialSwitch
@@ -369,14 +369,14 @@
                 android:layout_marginTop="8dp"
                 android:fontFamily="sans-serif-medium"
                 android:text="@string/loudness_comp"
-                android:textColor="#E3E2E9"
+                android:textColor="@color/lfx_on_surface"
                 android:textSize="16sp" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/loudness_comp_summary"
-                android:textColor="#A0A1AB"
+                android:textColor="@color/lfx_outline"
                 android:textSize="13sp" />
 
             <LinearLayout
@@ -391,14 +391,14 @@
                     android:layout_weight="1"
                     android:fontFamily="sans-serif-medium"
                     android:text="@string/output_gain"
-                    android:textColor="#E3E2E9"
+                    android:textColor="@color/lfx_on_surface"
                     android:textSize="16sp" />
 
                 <TextView
                     android:id="@+id/output_gain_value"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textColor="#C6C6D0"
+                    android:textColor="@color/lfx_on_surface_variant"
                     android:textSize="14sp" />
             </LinearLayout>
 
@@ -406,7 +406,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/output_gain_summary"
-                android:textColor="#A0A1AB"
+                android:textColor="@color/lfx_outline"
                 android:textSize="13sp" />
 
             <com.google.android.material.slider.Slider
@@ -437,14 +437,14 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-medium"
                 android:text="@string/ten_band"
-                android:textColor="#E3E2E9"
+                android:textColor="@color/lfx_on_surface"
                 android:textSize="16sp" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/ten_band_summary"
-                android:textColor="#A0A1AB"
+                android:textColor="@color/lfx_outline"
                 android:textSize="13sp" />
         </LinearLayout>
 
@@ -465,14 +465,14 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-medium"
                 android:text="@string/spectrum"
-                android:textColor="#E3E2E9"
+                android:textColor="@color/lfx_on_surface"
                 android:textSize="16sp" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/spectrum_summary"
-                android:textColor="#A0A1AB"
+                android:textColor="@color/lfx_outline"
                 android:textSize="13sp" />
         </LinearLayout>
 
@@ -482,7 +482,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:text="@string/sound_unsupported"
-            android:textColor="#A0A1AB"
+            android:textColor="@color/lfx_outline"
             android:textSize="13sp"
             android:visibility="gone" />
     </LinearLayout>

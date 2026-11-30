@@ -85,6 +85,12 @@
     <string name="output_gain_summary">Trim the overall level before the limiter</string>
     <string name="db_value">%1$s dB</string>
 
+    <string name="backup_settings">Back up settings</string>
+    <string name="restore_settings">Restore settings</string>
+    <string name="backup_done">Settings backed up</string>
+    <string name="restore_done">Settings restored</string>
+    <string name="backup_wrong_file">That isn\'t an AudioFX settings backup</string>
+
     <!-- Quick Settings -->
     <string name="qs_audiofx">AudioFX</string>
     <string name="qs_sound_profile">Sound profile</string>
@@ -95,7 +101,7 @@
     <string name="changelog_ok">Got it</string>
     <string name="changelog_body"><![CDATA[
 <b>Look</b><br/>
-• Material 3 Expressive dark surfaces<br/>
+• Material 3 Expressive dark surfaces in your wallpaper\'s Material You colours<br/>
 • Presets live on a rounded, tonal colour card<br/>
 • Wide pill EQ bars spread across the card<br/>
 • Reverb, Bass and Virtualiser on their own tiles<br/><br/>
@@ -117,7 +123,7 @@
 • Each headphone remembers its own settings<br/><br/>
 <b>Extras</b><br/>
 • Live spectrum behind the equaliser<br/>
-• Export and import custom presets<br/>
+• Export and import custom presets, or back up and restore every setting<br/>
 • Home screen widgets: on/off and profiles, and an equaliser that opens a floating, draggable EQ<br/><br/>
 <b>Output</b><br/>
 • Output device pill in the top bar with a quick picker<br/><br/>

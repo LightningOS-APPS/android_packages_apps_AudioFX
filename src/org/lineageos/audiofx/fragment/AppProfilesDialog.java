@@ -83,7 +83,7 @@ public final class AppProfilesDialog {
         if (apps.isEmpty()) {
             TextView empty = new TextView(ctx);
             empty.setText(R.string.app_profiles_empty);
-            empty.setTextColor(0xFFA0A1AB);
+            empty.setTextColor(activity.getColor(R.color.lfx_outline));
             empty.setPadding((int) (16 * d), (int) (16 * d), (int) (16 * d), (int) (16 * d));
             list.addView(empty);
         }
@@ -108,11 +108,11 @@ public final class AppProfilesDialog {
             texts.setPadding((int) (16 * d), 0, 0, 0);
             TextView name = new TextView(ctx);
             name.setText(a.label);
-            name.setTextColor(0xFFE3E2E9);
+            name.setTextColor(activity.getColor(R.color.lfx_on_surface));
             name.setTextSize(16);
             final TextView value = new TextView(ctx);
             value.setText(choiceLabel(activity, SoundProfiles.getAppProfile(global, a.pkg)));
-            value.setTextColor(0xFFC6C6D0);
+            value.setTextColor(activity.getColor(R.color.lfx_on_surface_variant));
             value.setTextSize(13);
             texts.addView(name);
             texts.addView(value);

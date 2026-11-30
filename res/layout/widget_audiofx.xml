@@ -30,7 +30,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-medium"
                 android:text="@string/qs_audiofx"
-                android:textColor="#E3E2E9"
+                android:textColor="@color/lfx_on_surface"
                 android:textSize="18sp" />
 
             <TextView
@@ -39,7 +39,7 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textColor="#C6C6D0"
+                android:textColor="@color/lfx_on_surface_variant"
                 android:textSize="13sp" />
         </LinearLayout>
 
@@ -54,7 +54,7 @@
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
             android:text="@string/qs_off"
-            android:textColor="#E3E2E9"
+            android:textColor="@color/lfx_on_surface"
             android:textSize="14sp" />
     </LinearLayout>
 

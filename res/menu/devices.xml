@@ -24,6 +24,14 @@
             android:title="@string/presets_import"
             android:showAsAction="never" />
     <item
+            android:id="@+id/backup_settings"
+            android:title="@string/backup_settings"
+            android:showAsAction="never" />
+    <item
+            android:id="@+id/restore_settings"
+            android:title="@string/restore_settings"
+            android:showAsAction="never" />
+    <item
             android:id="@+id/whats_new"
             android:title="@string/whats_new"
             android:showAsAction="never" />

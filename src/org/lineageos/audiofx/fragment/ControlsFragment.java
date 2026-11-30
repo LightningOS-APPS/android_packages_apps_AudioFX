@@ -104,7 +104,7 @@ public class ControlsFragment extends AudioFxBaseFragment {
                     : R.drawable.expressive_tile);
             final android.widget.ImageView icon = tile.findViewById(R.id.compare_icon);
             if (icon != null) {
-                icon.setColorFilter(bypass ? 0xFF16245E : 0xFFE3E2E9);
+                icon.setColorFilter(bypass ? tile.getContext().getColor(R.color.lfx_on_primary) : tile.getContext().getColor(R.color.lfx_on_surface));
             }
         }
     }

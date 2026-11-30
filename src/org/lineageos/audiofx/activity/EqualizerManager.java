@@ -532,7 +532,9 @@ public class EqualizerManager {
 
             r = colors[index];
         }
-        return mContext.getResources().getColor(r);
+        // LightningOS: keep each preset's hue but pull it towards the wallpaper colour
+        return com.google.android.material.color.MaterialColors.harmonize(
+                mContext.getResources().getColor(r), mContext.getColor(R.color.lfx_primary));
     }
 
     /**

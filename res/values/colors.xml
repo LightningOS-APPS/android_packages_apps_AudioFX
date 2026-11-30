@@ -24,8 +24,8 @@
     <color name="preset_electronic">#612E60</color>
     <color name="preset_small_speakers">#632E4B</color>
     <color name="band_bar_color_selected">#ffffffff</color>
-    <color name="knob_container_background">#121318</color>
+    <color name="knob_container_background">@color/lfx_surface</color>
     <color name="disabled_eq">#ff3a3b40</color>
-    <color name="radial_knob_arc_bg">#2A2C35</color>
+    <color name="radial_knob_arc_bg">@color/lfx_container_highest</color>
     <color name="radial_knob_arc_bg_disabled">#3A3B40</color>
 </resources>

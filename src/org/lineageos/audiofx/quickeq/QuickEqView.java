@@ -48,10 +48,10 @@ public class QuickEqView extends View {
         super(context, attrs);
         mD = getResources().getDisplayMetrics().density;
         mTrack.setColor(0x24FFFFFF);
-        mText.setColor(0xFFC6C6D0);
+        mText.setColor(context.getColor(R.color.lfx_on_surface_variant));
         mText.setTextSize(12 * mD);
         mText.setTextAlign(Paint.Align.CENTER);
-        mValue.setColor(0xFFE3E2E9);
+        mValue.setColor(context.getColor(R.color.lfx_on_surface));
         mValue.setTextSize(12 * mD);
         mValue.setTextAlign(Paint.Align.CENTER);
         mDash.setColor(0x55FFFFFF);

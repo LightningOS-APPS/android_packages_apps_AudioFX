@@ -9,7 +9,7 @@
         <item name="android:background">@drawable/widget_pill_off</item>
         <item name="android:gravity">center</item>
         <item name="android:maxLines">1</item>
-        <item name="android:textColor">#E3E2E9</item>
+        <item name="android:textColor">@color/lfx_on_surface</item>
         <item name="android:textSize">13sp</item>
     </style>
 </resources>
