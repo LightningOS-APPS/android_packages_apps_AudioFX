@@ -1,50 +1,53 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-     SPDX-FileCopyrightText: 2015-2016 The CyanogenMod Project
      SPDX-FileCopyrightText: The LineageOS Project
      SPDX-License-Identifier: Apache-2.0
 -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="164dp"
+    android:layout_width="200dp"
     android:layout_height="match_parent"
     android:background="@color/knob_container_background"
-    android:elevation="8dp"
-    android:gravity="center"
     android:orientation="vertical"
-    android:padding="4dp">
+    android:paddingStart="4dp"
+    android:paddingEnd="12dp"
+    android:paddingTop="4dp"
+    android:paddingBottom="12dp">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="64dp"
-        android:gravity="center"
-        android:orientation="vertical">
+        android:layout_height="56dp"
+        android:background="@drawable/expressive_tile"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingEnd="12dp">
 
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:layout_margin="@dimen/preset_text_padding"
+            android:layout_weight="1"
             android:ellipsize="end"
-            android:fontFamily="sans-serif"
+            android:fontFamily="sans-serif-medium"
             android:maxLines="1"
             android:text="@string/reverb"
-            android:textColor="@color/white"
-            android:textSize="@dimen/reverb_switch_label_size" />
+            android:textColor="#E3E2E9"
+            android:textSize="16sp" />
 
         <com.google.android.material.materialswitch.MaterialSwitch
             android:id="@+id/reverb_switch"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:theme="@style/Theme.Material3.Dark"/>
+            android:theme="@style/Theme.Material3.DynamicColors.Dark" />
 
     </LinearLayout>
 
     <org.lineageos.audiofx.knobs.KnobContainer
         android:id="@+id/knob_container"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="4dp"
         android:animateLayoutChanges="true"
         android:gravity="center"
         android:orientation="vertical" />

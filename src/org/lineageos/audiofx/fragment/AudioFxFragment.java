@@ -55,6 +55,7 @@ public class AudioFxFragment extends Fragment implements StateCallbacks.DeviceCh
     boolean mDeviceChanging;
 
     private MenuItem mMenuDevices;
+    private com.google.android.material.button.MaterialButton mDevicePill;
 
     // current selected index
     public int mSelectedPosition = 0;
@@ -231,6 +232,56 @@ public class AudioFxFragment extends Fragment implements StateCallbacks.DeviceCh
         super.onCreateOptionsMenu(menu, inflater);
         inflater.inflate(R.menu.devices, menu);
         mMenuDevices = menu.findItem(R.id.devices);
+        // LightningOS: output device pill instead of a bare icon
+        final float d = getResources().getDisplayMetrics().density;
+        mDevicePill = new com.google.android.material.button.MaterialButton(
+                new android.view.ContextThemeWrapper(getActivity(),
+                        com.google.android.material.R.style.Theme_Material3_DynamicColors_Dark));
+        mDevicePill.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF2A2C35));
+        mDevicePill.setTextColor(0xFFE3E2E9);
+        mDevicePill.setIconTint(android.content.res.ColorStateList.valueOf(0xFFE3E2E9));
+        mDevicePill.setCornerRadius((int) (24 * d));
+        mDevicePill.setAllCaps(false);
+        mDevicePill.setSingleLine(true);
+        mDevicePill.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        mDevicePill.setMaxWidth((int) (150 * d));
+        mDevicePill.setIconPadding((int) (6 * d));
+        mDevicePill.setInsetTop(0);
+        mDevicePill.setInsetBottom(0);
+        mDevicePill.setMinHeight((int) (40 * d));
+        mDevicePill.setPadding((int) (14 * d), 0, (int) (16 * d), 0);
+        mDevicePill.setText(mMenuDevices.getTitle());
+        mDevicePill.setIcon(mMenuDevices.getIcon());
+        mDevicePill.setOnClickListener(v -> {
+            final android.view.SubMenu sub = mMenuDevices.getSubMenu();
+            if (sub == null || sub.size() == 0) return;
+            android.widget.PopupMenu pm = new android.widget.PopupMenu(
+                    new android.view.ContextThemeWrapper(getActivity(),
+                            android.R.style.Theme_DeviceDefault),
+                    v, android.view.Gravity.END);
+            for (int i = 0; i < sub.size(); i++) {
+                MenuItem src = sub.getItem(i);
+                MenuItem it = pm.getMenu().add(0, i, i, src.getTitle());
+                it.setCheckable(true);
+                it.setChecked(src.isChecked());
+            }
+            pm.getMenu().setGroupCheckable(0, true, true);
+            pm.setOnMenuItemClickListener(it -> {
+                MenuItem src = sub.getItem(it.getItemId());
+                onOptionsItemSelected(src);
+                getActivity().invalidateOptionsMenu();
+                return true;
+            });
+            pm.show();
+        });
+        android.widget.FrameLayout pillWrap = new android.widget.FrameLayout(getActivity());
+        pillWrap.setPadding((int) (8 * d), 0, (int) (12 * d), 0);
+        pillWrap.addView(mDevicePill, new android.widget.FrameLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                android.view.Gravity.CENTER_VERTICAL));
+        mMenuDevices.setActionView(pillWrap);
+        mMenuDevices.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
     }
 
     @Override
@@ -313,6 +364,10 @@ public class AudioFxFragment extends Fragment implements StateCallbacks.DeviceCh
         if (selectedItem != null) {
             selectedItem.setChecked(true);
             mMenuDevices.setIcon(selectedItem.getIcon());
+            if (mDevicePill != null) {
+                mDevicePill.setText(selectedItem.getTitle());
+                mDevicePill.setIcon(selectedItem.getIcon());
+            }
         }
     }
 

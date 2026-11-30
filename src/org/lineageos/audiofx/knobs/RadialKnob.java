@@ -83,12 +83,12 @@ public class RadialKnob extends View {
         mHighlightColor = res.getColor(R.color.highlight);
 
         mTextPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        mTextPaint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
+        mTextPaint.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         mTextPaint.setTextAlign(Paint.Align.CENTER);
         mTextPaint.setElegantTextHeight(true);
-        mTextPaint.setFakeBoldText(true);
+        mTextPaint.setFakeBoldText(false);
         mTextPaint.setTextSize(res.getDimension(R.dimen.radial_text_size));
-        mTextPaint.setColor(Color.LTGRAY);
+        mTextPaint.setColor(Color.parseColor("#E3E2E9"));
 
         mTextOffset = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 2,
                 getResources().getDisplayMetrics());
@@ -176,7 +176,8 @@ public class RadialKnob extends View {
     }
 
     public void setHighlightColor(int color) {
-        mPaint.setColor(mHighlightColor = color);
+        // LightningOS: lighter tint of the tonal preset colour so the arc reads on dark cards
+        mPaint.setColor(mHighlightColor = androidx.core.graphics.ColorUtils.blendARGB(color, Color.WHITE, 0.55f));
         invalidate();
     }
 
