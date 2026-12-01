@@ -87,8 +87,9 @@ public final class FrostedGlass {
     private static void apply(Activity activity) {
         activity.getWindow().setStatusBarColor(Color.TRANSPARENT);
         activity.getWindow().setNavigationBarColor(Color.TRANSPARENT);
-        final ViewGroup content = activity.findViewById(android.R.id.content);
-        if (content == null || content.findViewWithTag(TAG) != null) {
+        // the whole window (not just the content area), so action bars frost too
+        final ViewGroup content = (ViewGroup) activity.getWindow().getDecorView();
+        if (content.findViewWithTag(TAG) != null) {
             return;
         }
         final Backdrop backdrop = new Backdrop(activity);
