@@ -65,6 +65,7 @@ public class ActivityMusic extends Activity {
         super.onCreate(savedInstanceState);
         org.lineageos.audiofx.Changelog.maybeShow(this);
         setContentView(R.layout.activity_main);
+        org.lineageos.audiofx.FrostedGlass.applyIfOn(this); // LightningOS
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main_fragment),
                 (view, insets) -> {

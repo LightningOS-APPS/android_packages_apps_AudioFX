@@ -232,6 +232,10 @@ public class AudioFxFragment extends Fragment implements StateCallbacks.DeviceCh
         super.onCreateOptionsMenu(menu, inflater);
         inflater.inflate(R.menu.devices, menu);
         mMenuDevices = menu.findItem(R.id.devices);
+        final MenuItem glass = menu.findItem(R.id.frosted_glass);
+        if (glass != null) {
+            glass.setChecked(org.lineageos.audiofx.FrostedGlass.isOn(getActivity()));
+        }
         // LightningOS: output device pill instead of a bare icon
         final float d = getResources().getDisplayMetrics().density;
         mDevicePill = new com.google.android.material.button.MaterialButton(
@@ -387,6 +391,12 @@ public class AudioFxFragment extends Fragment implements StateCallbacks.DeviceCh
         }
         if (item.getItemId() == R.id.restore_settings) {
             org.lineageos.audiofx.SettingsBackup.startRestore(getActivity());
+            return true;
+        }
+        if (item.getItemId() == R.id.frosted_glass) {
+            // LightningOS
+            org.lineageos.audiofx.FrostedGlass.set(getActivity(),
+                    !org.lineageos.audiofx.FrostedGlass.isOn(getActivity()));
             return true;
         }
         if (item.getItemId() == R.id.whats_new) {
