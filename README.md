@@ -63,6 +63,3 @@ A "What's new" screen lists the changes. Open it from the menu in the top bar.
 ## Credits
 
 Headphone correction data comes from [AutoEq](https://github.com/jaakkopasanen/AutoEq) by Jaakko Pasanen, MIT licence (bundled as `res/raw/autoeq.tsv`; the licence text ships as `res/raw/autoeq_license.txt`). Measurements are by oratory1990, crinacle, Rtings, Innerfidelity and the other sources credited in AutoEq.
-
-**Frosted glass** (⋮ → Frosted glass)
-- A blurred, slowly drifting backdrop in your wallpaper colours glows through translucent frosted cards and controls. Remembered

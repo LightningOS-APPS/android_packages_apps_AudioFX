@@ -34,7 +34,6 @@ public class QuickEqActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.quick_eq);
-        org.lineageos.audiofx.FrostedGlass.applyIfOn(this); // LightningOS
         mConfig = MasterConfigControl.getInstance(this);
         mEq = mConfig.getEqualizerManager();
 

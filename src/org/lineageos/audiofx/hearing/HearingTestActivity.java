@@ -61,7 +61,6 @@ public class HearingTestActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.hearing_test);
-        org.lineageos.audiofx.FrostedGlass.applyIfOn(this); // LightningOS
         mTitle = findViewById(R.id.ht_title);
         mBody = findViewById(R.id.ht_body);
         mStep = findViewById(R.id.ht_step);

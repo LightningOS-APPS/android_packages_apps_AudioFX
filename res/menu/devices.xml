@@ -32,11 +32,6 @@
             android:title="@string/restore_settings"
             android:showAsAction="never" />
     <item
-            android:id="@+id/frosted_glass"
-            android:checkable="true"
-            android:title="@string/frosted_glass"
-            android:showAsAction="never" />
-        <item
             android:id="@+id/whats_new"
             android:title="@string/whats_new"
             android:showAsAction="never" />
